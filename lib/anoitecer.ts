@@ -10,8 +10,10 @@ const CORES = [
 /** Altura total do degradê e quanto dela fica na seção "Local"; o resto continua atrás do envelope. */
 const TOTAL = 52;
 const NO_LOCAL = 40;
+/** "Presentes" cobre os últimos 0.5rem de "Local" (o -mt-2 da seção), para não haver emenda. */
+const SOBREPOE = 0.5;
 
 const paradas = (posicao: (rem: number) => string) => CORES.map((c, i) => `${c} ${posicao((i / (CORES.length - 1)) * TOTAL)}`).join(", ");
 
 export const FUNDO_LOCAL = `linear-gradient(180deg, var(--creme) 0, ${paradas((r) => `calc(100% - ${(NO_LOCAL - r).toFixed(2)}rem)`)})`;
-export const FUNDO_PRESENTES = `linear-gradient(180deg, ${paradas((r) => `${(r - NO_LOCAL).toFixed(2)}rem`)})`;
+export const FUNDO_PRESENTES = `linear-gradient(180deg, ${paradas((r) => `${(r - NO_LOCAL + SOBREPOE).toFixed(2)}rem`)})`;

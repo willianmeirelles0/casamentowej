@@ -20,11 +20,15 @@ export default function Home() {
         <OurStory />
         <BigDay />
         <LocationSection />
-        <GiftList />
-        <RsvpSection />
+        {/* um fundo escuro só para toda a noite: se o celular arredondar mal a emenda entre duas
+            seções, a fresta também é escura */}
+        <div className="bg-noite">
+          <GiftList />
+          <RsvpSection />
+          <Footer />
+        </div>
         <FioDourado />
       </main>
-      <Footer />
     </>
   );
 }

@@ -27,7 +27,7 @@ export default function GiftList() {
   const givenIds = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 
   return (
-    <section id="presentes" className="papel-grao relative -mt-px scroll-mt-14 overflow-hidden pb-20 pt-8" style={{ background: FUNDO_PRESENTES }}>
+    <section id="presentes" className="papel-grao relative -mt-2 scroll-mt-14 overflow-hidden pb-20 pt-8" style={{ background: FUNDO_PRESENTES }}>
       <div className="estrelas piscam absolute inset-0" aria-hidden="true" />
       <span className="cadente left-[8%] top-24" style={{ "--ini": "1.5s" } as CSSProperties} aria-hidden="true" />
       <span className="cadente left-[30%] top-[46%]" style={{ "--ini": "6s" } as CSSProperties} aria-hidden="true" />

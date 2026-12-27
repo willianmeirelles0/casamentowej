@@ -65,6 +65,10 @@ body {
   overflow-x: clip;
 }
 
+html[data-fundo="noite"] body {
+  background: var(--noite);
+}
+
 a,
 button,
 label,

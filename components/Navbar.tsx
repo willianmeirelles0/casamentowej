@@ -21,7 +21,10 @@ export default function Navbar() {
     const anoitece = document.getElementById("presentes");
     const aoRolar = () => {
       setRolou(window.scrollY > window.innerHeight * 0.8);
-      setNoite(!!anoitece && anoitece.getBoundingClientRect().top < 56);
+      const topo = anoitece?.getBoundingClientRect().top ?? Infinity;
+      setNoite(topo < 56);
+      // o Safari pinta com o fundo da página a faixa em volta da barra de endereço
+      document.documentElement.dataset.fundo = topo < window.innerHeight * 0.5 ? "noite" : "dia";
     };
     aoRolar();
     window.addEventListener("scroll", aoRolar, { passive: true });
