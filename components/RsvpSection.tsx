@@ -27,7 +27,7 @@ export default function RsvpSection() {
   const situacao = useSituacao();
 
   return (
-    <section id="confirmar-presenca" className="relative scroll-mt-14 bg-gradient-to-b from-noite to-madrugada pb-20 pt-10 text-papel">
+    <section id="confirmar-presenca" className="relative -mt-px scroll-mt-14 bg-noite pb-20 pt-10 text-papel">
       {/* o recorte fica só no céu: a lista de sugestões do formulário pode passar da borda da seção */}
       <div className="absolute inset-0 overflow-hidden" aria-hidden="true">
         <div className="estrelas piscam absolute inset-0" />

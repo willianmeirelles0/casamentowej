@@ -179,6 +179,8 @@ export default function FioDourado() {
       </svg>
       {trechos.map((t, i) => (
         <svg key={i} className="absolute left-0 w-full overflow-visible" style={{ top: t.y1, height: t.y2 - t.y1 }}>
+          {/* o mesmo dourado, contado do topo da página: sem salto de cor entre um trecho e outro */}
+          <linearGradient id={`ouro-fio-${i}`} href="#ouro-fio" gradientTransform={`translate(0 ${-t.y1})`} />
           <path d={t.d} fill="none" stroke="#b8955a" strokeOpacity=".5" strokeWidth="1.4" strokeDasharray="0.1 7" strokeLinecap="round" />
           <path
             ref={(el) => {
@@ -187,7 +189,7 @@ export default function FioDourado() {
             d={t.d}
             pathLength={1}
             fill="none"
-            stroke="url(#ouro-fio)"
+            stroke={`url(#ouro-fio-${i})`}
             strokeWidth="3"
             strokeLinecap="round"
             strokeDasharray="1"

@@ -15,7 +15,6 @@
   --cafe: #5b4129;
   --cafe-fundo: #432e1b;
   --noite: #1d1230;
-  --madrugada: #130b22;
 
   /* fibras deitadas do papel texturizado do convite */
   --papel-textura: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='420' height='420'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='0.018 0.55' numOctaves='3' seed='4' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.42 0 0 0 0 0.32 0 0 0 0 0.18 0 0 0 0.42 -0.13'/></filter><rect width='100%25' height='100%25' filter='url(%23f)'/></svg>");
@@ -48,7 +47,6 @@
   --color-cafe: var(--cafe);
   --color-cafe-fundo: var(--cafe-fundo);
   --color-noite: var(--noite);
-  --color-madrugada: var(--madrugada);
   --font-titulo: var(--font-caslon);
   --font-assinatura: var(--font-pinyon);
   --font-sans: var(--font-hanken);
@@ -139,17 +137,6 @@ label,
       animation: paralaxe linear both;
       animation-timeline: view();
     }
-    .serra-longe,
-    .serra-meio {
-      animation: serra linear both;
-      animation-timeline: view();
-    }
-    .serra-longe {
-      --sobe: 34%;
-    }
-    .serra-meio {
-      --sobe: 17%;
-    }
   }
 }
 @keyframes paralaxe {
@@ -160,16 +147,6 @@ label,
     transform: translateY(6%) scale(1.16);
   }
 }
-@keyframes serra {
-  from {
-    transform: translateY(var(--sobe));
-  }
-  60%,
-  to {
-    transform: none;
-  }
-}
-
 .folha-caindo {
   position: absolute;
   top: -40px;
@@ -410,6 +387,9 @@ html[data-capa="mostrar"] .cena-astro {
 
 /* nomes escritos da esquerda para a direita quando a capa se abre */
 .escreve {
+  /* folga para as hastes da caligrafia (a perna do J) não serem cortadas pela máscara */
+  padding: 0.35em 0.4em;
+  margin-block: -0.35em;
   -webkit-mask-image: linear-gradient(90deg, #000 46%, transparent 54%);
   mask-image: linear-gradient(90deg, #000 46%, transparent 54%);
   -webkit-mask-size: 220% 100%;

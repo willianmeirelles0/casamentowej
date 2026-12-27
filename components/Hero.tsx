@@ -201,13 +201,13 @@ export default function Hero() {
           Save the date
         </p>
         <h1 className="mt-[0.6svh] text-[min(14.4vw,8.2svh)] leading-[1.02] lg:text-[min(6.4vw,11svh)]">
-          <span className="assinatura escreve block whitespace-nowrap px-[0.2em] lg:inline-block" style={atraso(0.8)}>
+          <span className="assinatura escreve block whitespace-nowrap lg:inline-block" style={atraso(0.8)}>
             {COUPLE.bride}
           </span>{" "}
           <span className="aparece block font-titulo text-[0.46em] italic leading-[1.1] lg:inline-block lg:px-[0.3em]" style={atraso(1.7)}>
             &amp;
           </span>{" "}
-          <span className="assinatura escreve block whitespace-nowrap px-[0.2em] lg:inline-block" style={atraso(1.9)}>
+          <span className="assinatura escreve block whitespace-nowrap lg:inline-block" style={atraso(1.9)}>
             {COUPLE.groom}
           </span>
         </h1>

@@ -1,6 +1,6 @@
 import Image from "next/image";
-import Anoitecer from "@/components/Anoitecer";
 import Surge, { Titulo } from "@/components/Surge";
+import { FUNDO_LOCAL } from "@/lib/anoitecer";
 import { CEREMONY, RECEPTION } from "@/lib/wedding";
 
 type LocalProps = {
@@ -48,7 +48,7 @@ function CartaoLocal({ title, venueName, address, reference, mapQuery, photo }: 
 
 export default function LocationSection() {
   return (
-    <section id="local" className="scroll-mt-14 bg-gradient-to-b from-creme to-champanhe pt-6">
+    <section id="local" className="papel-grao relative scroll-mt-14 pb-[19rem] pt-6" style={{ background: FUNDO_LOCAL }}>
       <div className="relative z-[2] mx-auto max-w-5xl px-4 sm:px-6">
         <div data-fio="dir" className="mx-auto w-fit px-3 text-center">
           <Titulo className="text-cafe">Local</Titulo>
@@ -75,7 +75,7 @@ export default function LocationSection() {
           </Surge>
         </div>
       </div>
-      <Anoitecer />
+      <span data-fio="ponto" className="absolute bottom-[11rem] left-[80%] h-px w-px" />
     </section>
   );
 }

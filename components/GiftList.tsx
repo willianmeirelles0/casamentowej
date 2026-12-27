@@ -4,6 +4,7 @@ import { useSyncExternalStore, type CSSProperties } from "react";
 import CartaNoEnvelope from "@/components/CartaNoEnvelope";
 import GiftCard from "@/components/GiftCard";
 import Surge from "@/components/Surge";
+import { FUNDO_PRESENTES } from "@/lib/anoitecer";
 import { GIFTS } from "@/lib/gifts";
 import { getServerSnapshot, getSnapshot, markGiftGiven, subscribe } from "@/lib/givenGiftsStore";
 
@@ -26,8 +27,8 @@ export default function GiftList() {
   const givenIds = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 
   return (
-    <section id="presentes" className="relative scroll-mt-14 overflow-hidden bg-noite pb-20 pt-8">
-      <div className="estrelas piscam absolute inset-0" aria-hidden="true" />
+    <section id="presentes" className="papel-grao relative -mt-px scroll-mt-14 overflow-hidden pb-20 pt-8" style={{ background: FUNDO_PRESENTES }}>
+      <div className="estrelas piscam absolute inset-0 [mask-image:linear-gradient(transparent,#000_20rem)]" aria-hidden="true" />
       <span className="cadente left-[8%] top-24" style={{ "--ini": "1.5s" } as CSSProperties} aria-hidden="true" />
       <span className="cadente left-[30%] top-[46%]" style={{ "--ini": "6s" } as CSSProperties} aria-hidden="true" />
       <div className="relative z-[2] mx-auto max-w-5xl px-4 sm:px-6">
