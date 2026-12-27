@@ -128,7 +128,8 @@ Para trocar uma imagem, substitua o arquivo mantendo nome e formato. Medidas rec
 | Nuvens | `public/images/v2/nuvens.webp` | 1600 x 520, fundo transparente |
 | Foto para raspar | `public/images/pedido-de-namoro.jpg` | 1200 x 1600 (3:4) |
 | Carrossel | `public/images/casal/` (lista em `lib/gallery.ts`) | 1080 x 1350 (4:5) |
-| O grande dia | `public/images/grande-dia.jpg` | hoje um arquivo só; ideal: duas artes de 1000 x 1200 (5:6) |
+| O grande dia, Cerimônia | `public/images/cerimonia-altar.jpg` | 1000 x 1200 (5:6), altar no centro |
+| O grande dia, Festa | `public/images/grande-dia.jpg` (metade direita) | ideal: arte própria de 1000 x 1200 (5:6) |
 | Local | `public/images/igreja-sao-bento.jpg` e `casa-da-serra.jpg` | 1600 x 1000 (16:10) |
 | Presente com foto | `public/images/` (ver `lib/gifts.ts`) | 1000 x 544 |
 | Prévia do WhatsApp | `app/opengraph-image.jpg` | 1200 x 630, menos de 300 KB |
@@ -136,8 +137,7 @@ Para trocar uma imagem, substitua o arquivo mantendo nome e formato. Medidas rec
 - **Panorama**: igreja à esquerda (centro perto de 17% da largura) e Casa da Serra à direita
   (perto de 83%). O céu é desenhado pelo código, por isso precisa ser transparente. Se a
   proporção mudar, ajuste `PANORAMA.proporcao` em `components/Hero.tsx`.
-- **O grande dia**: `components/BigDay.tsx` recorta os dois medalhões ovais do mesmo arquivo.
-  Com duas artes separadas, basta apontar cada `Medalhao` para a sua.
+- **O grande dia**: cada `Medalhao` de `components/BigDay.tsx` aponta para a sua imagem.
 - **Monograma**: `components/icons/Monograma.tsx` (vetor). O ícone da aba é `app/icon.svg`.
 - **O pedido de casamento**: vídeo do YouTube, constante `PROPOSAL_VIDEO_ID` em
   `components/OurStory.tsx`.

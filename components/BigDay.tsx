@@ -3,17 +3,19 @@ import FolhasCaindo from "@/components/FolhasCaindo";
 import Surge, { Titulo } from "@/components/Surge";
 import { CEREMONY } from "@/lib/wedding";
 
-function Medalhao({ lado }: { lado: "esquerda" | "direita" }) {
+type MedalhaoProps = { src: string; alt: string; sizes: string; posicao?: string };
+
+function Medalhao({ src, alt, sizes, posicao = "50% 50%" }: MedalhaoProps) {
   return (
     <div data-fio="ponto" className="mx-auto w-fit rounded-[50%] border border-ouro bg-papel p-2 shadow-[0_18px_34px_-14px_rgb(58_42_28/0.45)]">
       <div className="relative aspect-[5/6] w-[62vw] max-w-[18rem] overflow-hidden rounded-[50%]">
         <Image
-          src="/images/grande-dia.jpg"
-          alt={lado === "esquerda" ? "Igreja São Bento" : "Mesa preparada para a recepção"}
+          src={src}
+          alt={alt}
           fill
-          sizes="(max-width: 640px) 180vw, 800px"
+          sizes={sizes}
           className="paralaxe object-cover"
-          style={{ objectPosition: lado === "esquerda" ? "8.8% 50%" /* cruz da igreja no centro do oval */ : "86% 50%" }}
+          style={{ objectPosition: posicao }}
         />
       </div>
     </div>
@@ -31,7 +33,7 @@ export default function BigDay() {
 
         <div className="mt-10 text-center">
           <Surge de="esquerda">
-            <Medalhao lado="esquerda" />
+            <Medalhao src="/images/cerimonia-altar.jpg" alt="Interior da Igreja São Bento, com o corredor enfeitado e o altar ao fundo" sizes="(max-width: 640px) 75vw, 340px" />
           </Surge>
           <Surge className="mx-auto w-fit">
             <div data-fio="dir">
@@ -52,7 +54,7 @@ export default function BigDay() {
           <span data-fio="ponto" className="mb-8 ml-[88%] block h-10 w-px" />
 
           <Surge de="direita">
-            <Medalhao lado="direita" />
+            <Medalhao src="/images/grande-dia.jpg" alt="Mesa preparada para a recepção" sizes="(max-width: 640px) 180vw, 800px" posicao="86% 50%" />
           </Surge>
           <Surge className="mx-auto w-fit">
             <div data-fio="esq">
