@@ -86,6 +86,7 @@ export const GIFTS: Gift[] = [
       "Contribua para a despedida de solteira da Jéssica na praia. O pacote inclui bronzeado, skincare, looks, centenas de fotos e despesas que, por questões de segurança financeira, não serão divulgadas ao noivo.",
     ],
     price: 500,
+    image: "/images/gifts/operacao-sereia.jpg",
   },
   {
     id: "projeto-fitness",
