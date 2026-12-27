@@ -25,7 +25,7 @@ export const GIFTS: Gift[] = [
       "Mas fiquem tranquilos: o Willian já está desenvolvendo um aplicativo de tradução para evitar que os dois passem fome ou peguem o trem errado.",
     ],
     price: 1500,
-    image: "/images/gifts/lua-de-mel.jpg",
+    image: "/images/gifts/lua-de-mel-vaticano.jpg",
     wide: true,
   },
   {

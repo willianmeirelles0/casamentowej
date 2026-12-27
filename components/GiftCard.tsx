@@ -77,8 +77,8 @@ export default function GiftCard({ gift, largo, given, onMarkGiven }: GiftCardPr
   return (
     <article className={`flex h-full flex-col overflow-hidden rounded-3xl ${gift.featured ? "border border-ouro-claro/70 bg-cafe text-papel" : "bg-papel text-tinta"} ${gift.image && largo ? "md:flex-row" : ""} ${given ? "opacity-70" : ""}`}>
       {gift.image && (
-        <div className={`relative aspect-[1200/653] ${largo ? "md:aspect-auto md:min-h-[16.5rem] md:w-1/2 md:shrink-0" : ""}`}>
-          <Image src={gift.image} alt="" fill sizes="(max-width: 640px) 92vw, 460px" className="object-cover" />
+        <div className={`relative aspect-[1200/653] ${largo ? "md:my-auto md:ml-5 md:w-[57%] md:shrink-0" : ""}`}>
+          <Image src={gift.image} alt="" fill sizes={largo ? "(max-width: 768px) 92vw, 580px" : "(max-width: 768px) 92vw, 480px"} className="object-cover" />
         </div>
       )}
       <div className={`flex flex-1 flex-col px-6 pb-6 pt-5 ${gift.featured ? "items-center py-9 text-center md:justify-center" : ""}`}>
