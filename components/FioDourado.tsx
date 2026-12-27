@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { CachoUva, FolhaParreira } from "@/components/icons/Parreira";
 import { limitar, menosMovimento } from "@/lib/movimento";
 
-/** Caminho dourado que sai da igreja na abertura, passa por trás da roleta e das fotos e termina
+/** Caminho dourado que nasce logo abaixo da abertura, passa por trás da roleta e das fotos e termina
  *  na confirmação de presença, desenhado conforme a página rola.
  *
  *  O trajeto é definido no próprio conteúdo, pelos elementos com data-fio, na ordem da página:
@@ -139,8 +139,7 @@ export default function FioDourado() {
     const alvo = () => {
       const alt = window.innerHeight;
       const rolado = -principal.getBoundingClientRect().top;
-      // na abertura a ponta já aparece no pé da tela, convidando a rolar
-      return Math.min(fim, rolado + alt * (0.64 + 0.32 * limitar(1 - rolado / (alt * 0.7))));
+      return Math.min(fim, rolado + alt * 0.66);
     };
     const passo = () => {
       const falta = alvo() - atual;

@@ -65,7 +65,9 @@ export default function Roleta() {
   const soltar = () => (dedo.current = null);
 
   return (
-    <section className="flex flex-col items-center gap-10 bg-gradient-to-b from-papel to-ceu px-4 pb-14 pt-14">
+    <section className="relative flex flex-col items-center gap-10 bg-gradient-to-b from-papel to-ceu px-4 pb-14 pt-20">
+      {/* o fio dourado nasce aqui, logo abaixo da abertura */}
+      <span data-fio="ponto" className="absolute inset-x-0 top-0 z-[2] mx-auto h-2.5 w-2.5 rotate-45 bg-ouro" aria-hidden="true" />
       <div
         ref={caixa}
         data-fio="ponto"

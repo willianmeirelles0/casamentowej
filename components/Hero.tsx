@@ -15,6 +15,7 @@ const ESPERA_MS = 3600; // os nomes terminam de ser escritos antes de o sol anda
 const MARGEM_X = 0.15; // o sol anda entre 15% e 85% da largura
 
 const DICA_LUA = "Arraste a lua para reviver o dia";
+const DICA_SOL = "Arraste o sol para ver o dia passar";
 
 const atraso = (s: number) => ({ "--ini": `${s}s` }) as CSSProperties;
 
@@ -86,7 +87,7 @@ export default function Hero() {
   useEffect(() => {
     if (!convitePronto) return;
     if (menosMovimento()) {
-      const id = requestAnimationFrame(() => setDica("Arraste o sol para ver o dia passar"));
+      const id = requestAnimationFrame(() => setDica(DICA_SOL));
       return () => cancelAnimationFrame(id);
     }
     const inicio = performance.now() + ESPERA_MS;
@@ -109,7 +110,10 @@ export default function Hero() {
     arrastando.current = true;
     e.currentTarget.setPointerCapture(e.pointerId);
     seguirDedo(e);
-    setDica(DICA_LUA);
+  };
+  const aoSoltar = () => {
+    arrastando.current = false;
+    setDica(hora.current > 0.6 ? DICA_LUA : DICA_SOL);
   };
   const aoTeclar = (e: KeyboardEvent) => {
     const passo = { ArrowRight: 0.05, ArrowUp: 0.05, ArrowLeft: -0.05, ArrowDown: -0.05 }[e.key];
@@ -149,8 +153,8 @@ export default function Hero() {
         aria-valuetext="tarde"
         onPointerDown={aoTocar}
         onPointerMove={(e) => arrastando.current && seguirDedo(e)}
-        onPointerUp={() => (arrastando.current = false)}
-        onPointerCancel={() => (arrastando.current = false)}
+        onPointerUp={aoSoltar}
+        onPointerCancel={aoSoltar}
         onKeyDown={aoTeclar}
         className="absolute left-0 top-0 -ml-11 -mt-11 grid h-[5.5rem] w-[5.5rem] cursor-grab touch-pan-y place-items-center rounded-full active:cursor-grabbing"
       >
@@ -214,10 +218,6 @@ export default function Hero() {
           Prepare-se para o nosso grande dia!
         </p>
       </div>
-
-      {/* de onde o fio dourado sai e por onde ele desvia da dica */}
-      <span data-fio="ponto" className="absolute bottom-[17svh] left-1/2 h-px w-px" />
-      <span data-fio="ponto" className="absolute bottom-[5svh] left-[90%] h-px w-px" />
 
       <p
         className={`pointer-events-none absolute inset-x-0 bottom-[max(1.4rem,3.4svh)] z-10 text-center text-[0.95rem] text-papel [text-shadow:0_1px_8px_rgb(19_11_34/0.95)] transition-opacity duration-1000 ${

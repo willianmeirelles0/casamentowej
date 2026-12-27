@@ -50,7 +50,7 @@ export default function LocationSection() {
   return (
     <section id="local" className="scroll-mt-14 bg-gradient-to-b from-creme to-champanhe pt-6">
       <div className="relative z-[2] mx-auto max-w-5xl px-4 sm:px-6">
-        <div data-fio="dir" className="w-fit px-3">
+        <div data-fio="dir" className="mx-auto w-fit px-3 text-center">
           <Titulo className="text-cafe">Local</Titulo>
         </div>
         <div className="mt-8 grid gap-7 md:grid-cols-2">

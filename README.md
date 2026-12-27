@@ -9,7 +9,7 @@ Feito em Next.js (App Router) + TypeScript + Tailwind CSS, pronto para deploy na
 
 - Capa de abertura em papel marfim com o monograma, janela oval, trilha sonora e cena em que o
   sol cruza o céu até virar lua (dá para arrastar e reviver o dia)
-- Fio dourado que percorre a página inteira, da igreja até a confirmação de presença
+- Fio dourado que percorre a página inteira, do fim da abertura até a confirmação de presença
 - Roleta giratória em volta do contador, foto para raspar, carrossel que passa sozinho, serras
   que anoitecem e envelope com lacre que se abre sozinho
 - Contador regressivo até a cerimônia

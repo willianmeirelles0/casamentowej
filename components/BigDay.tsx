@@ -13,7 +13,7 @@ function Medalhao({ lado }: { lado: "esquerda" | "direita" }) {
           fill
           sizes="(max-width: 640px) 180vw, 800px"
           className="paralaxe object-cover"
-          style={{ objectPosition: lado === "esquerda" ? "17% 50%" : "86% 50%" }}
+          style={{ objectPosition: lado === "esquerda" ? "8.8% 50%" /* cruz da igreja no centro do oval */ : "86% 50%" }}
         />
       </div>
     </div>
