@@ -18,12 +18,15 @@ type Trecho = {
   y1: number;
   y2: number;
   d: string;
-  /** altura percorrida (0 a 1) -> comprimento percorrido (0 a 1), em passos iguais da curva */
+  /** pontos da curva em passos iguais: posição e comprimento já percorrido (0 a 1) */
   tabela: { x: number; y: number; c: number }[];
+  comprimento: number;
   enfeite: boolean;
 };
 
 const PASSOS = 26;
+const PASSO_RITMO = 16;
+const TEMPO_MS = 50; // quanto a ponta demora para alcançar a rolagem, igual a 30, 60 ou 120 quadros/s
 
 function montarTrecho(x1: number, y1: number, x2: number, y2: number, fim: boolean): Trecho {
   const h = y2 - y1;
@@ -42,7 +45,7 @@ function montarTrecho(x1: number, y1: number, x2: number, y2: number, fim: boole
     tabela.push({ x, y, c: total });
   }
   tabela.forEach((p) => (p.c /= total || 1));
-  return { x1, x2, y1, y2, d: `M${x1} 0C${c1[0]} ${c1[1]} ${c2[0]} ${c2[1]} ${x2} ${h}`, tabela, enfeite: h > 90 && Math.abs(x2 - x1) > 90 };
+  return { x1, x2, y1, y2, d: `M${x1} 0C${c1[0]} ${c1[1]} ${c2[0]} ${c2[1]} ${x2} ${h}`, tabela, comprimento: total, enfeite: h > 90 && Math.abs(x2 - x1) > 90 };
 }
 
 function medir(principal: HTMLElement): Trecho[] {
@@ -81,6 +84,46 @@ function medir(principal: HTMLElement): Trecho[] {
   return trechos;
 }
 
+/** Ritmo do desenho: para cada altura da página, quanto do fio já deve estar pronto. No celular as
+ *  curvas atravessam a tela em poucos pixels de altura; a média numa janela de rolagem espalha essa
+ *  travessia, e a ponta anda junto com o dedo em vez de saltar para o lado. */
+function montarRitmo(trechos: Trecho[], janela: number) {
+  const ys: number[] = [];
+  const cs: number[] = [];
+  let total = 0;
+  for (const t of trechos) {
+    for (const p of t.tabela) {
+      ys.push(t.y1 + p.y);
+      cs.push(total + p.c * t.comprimento);
+    }
+    total += t.comprimento;
+  }
+  const inicio = ys[0] - janela;
+  const fim = ys[ys.length - 1] + janela;
+  let k = 0;
+  const bruto: number[] = [];
+  const n = Math.ceil((fim - inicio) / PASSO_RITMO) + 1;
+  for (let i = 0; i < n; i++) {
+    const y = inicio + i * PASSO_RITMO;
+    while (k < ys.length - 2 && ys[k + 1] < y) k++;
+    bruto.push(cs[k] + (cs[k + 1] - cs[k]) * limitar((y - ys[k]) / (ys[k + 1] - ys[k] || 1)));
+  }
+  const raio = Math.round(janela / PASSO_RITMO);
+  const ritmo = bruto.map((_, i) => {
+    let soma = 0;
+    for (let j = i - raio; j <= i + raio; j++) soma += j < 0 ? 0 : j >= n ? total : bruto[j];
+    return soma / (2 * raio + 1);
+  });
+  ritmo[0] = 0;
+  ritmo[n - 1] = total;
+  const em = (y: number) => {
+    const p = limitar((y - inicio) / PASSO_RITMO, 0, n - 1);
+    const i = Math.min(n - 2, Math.floor(p));
+    return ritmo[i] + (ritmo[i + 1] - ritmo[i]) * (p - i);
+  };
+  return { em, inicio, fim: inicio + (n - 1) * PASSO_RITMO, total };
+}
+
 export default function FioDourado() {
   const raiz = useRef<HTMLDivElement>(null);
   const centelha = useRef<HTMLDivElement>(null);
@@ -108,49 +151,64 @@ export default function FioDourado() {
     if (!trechos.length) return;
     const principal = raiz.current!.parentElement!;
     const parado = menosMovimento();
-    const fim = trechos[trechos.length - 1].y2;
+    // a altura da tela muda quando a barra do Safari encolhe; seguir essa mudança faria a ponta pular
+    let largura = window.innerWidth;
+    let alt = window.innerHeight;
+    const ritmo = montarRitmo(trechos, alt * 0.16);
     const feitos: number[] = [];
-    let atual = parado ? fim : Math.max(altura.current, trechos[0].y1);
+    let aceso = false;
+    let atual = parado ? ritmo.fim : Math.max(altura.current, ritmo.inicio);
     let quadro = 0;
+    let antes = 0;
 
     const desenhar = () => {
+      const feito = ritmo.em(atual);
+      let base = 0;
       trechos.forEach((t, i) => {
-        const v = limitar((atual - t.y1) / (t.y2 - t.y1));
+        const v = limitar((feito - base) / t.comprimento);
+        base += t.comprimento;
         if (feitos[i] === v) return;
         feitos[i] = v;
-        const y = v * (t.y2 - t.y1);
-        const j = Math.max(1, t.tabela.findIndex((p) => p.y >= y - 0.01));
-        const [a, b] = [t.tabela[j - 1], t.tabela[j]];
-        const k = limitar((y - a.y) / (b.y - a.y || 1));
         const traco = tracos.current[i];
         if (traco) {
-          traco.style.strokeDashoffset = String(1 - (a.c + (b.c - a.c) * k));
+          traco.style.strokeDashoffset = String(1 - v);
           traco.style.visibility = v > 0 ? "visible" : "hidden";
         }
         enfeites.current[i]?.classList.toggle("brotou", v > 0.5);
         if (centelha.current && v > 0 && (v < 1 || i === trechos.length - 1)) {
-          centelha.current.style.transform = `translate3d(${a.x + (b.x - a.x) * k}px,${atual > fim ? fim : atual}px,0)`;
+          const j = Math.max(1, t.tabela.findIndex((p) => p.c >= v));
+          const [a, b] = [t.tabela[j - 1], t.tabela[j]];
+          const k = limitar((v - a.c) / (b.c - a.c || 1));
+          centelha.current.style.transform = `translate3d(${a.x + (b.x - a.x) * k}px,${t.y1 + a.y + (b.y - a.y) * k}px,0)`;
         }
       });
-      if (centelha.current) centelha.current.style.opacity = atual > trechos[0].y1 + 2 && atual < fim - 1 ? "1" : "0";
-      document.getElementById("fio-fim")?.classList.toggle("aceso", atual >= fim - 1);
+      if (centelha.current) centelha.current.style.opacity = feito > 2 && feito < ritmo.total - 1 ? "1" : "0";
+      if (aceso !== feito >= ritmo.total - 1) {
+        aceso = !aceso;
+        document.getElementById("fio-fim")?.classList.toggle("aceso", aceso);
+      }
     };
 
-    const alvo = () => {
-      const alt = window.innerHeight;
-      const rolado = -principal.getBoundingClientRect().top;
-      return Math.min(fim, rolado + alt * 0.66);
-    };
-    const passo = () => {
+    const alvo = () => Math.min(ritmo.fim, alt * 0.66 - principal.getBoundingClientRect().top);
+    const passo = (agora: number) => {
+      const dt = Math.min(100, agora - (antes || agora - 16));
+      antes = agora;
       const falta = alvo() - atual;
       const pronto = document.documentElement.dataset.capa !== "mostrar";
-      if (pronto) atual += Math.abs(falta) < 0.5 ? falta : falta * 0.11;
+      if (pronto) atual += Math.abs(falta) < 0.5 ? falta : falta * (1 - Math.exp(-dt / TEMPO_MS));
       altura.current = atual;
       desenhar();
       quadro = Math.abs(falta) >= 0.5 || !pronto ? requestAnimationFrame(passo) : 0;
+      if (!quadro) antes = 0;
     };
     const pedir = () => {
       if (!quadro) quadro = requestAnimationFrame(passo);
+    };
+    const aoRedimensionar = () => {
+      if (window.innerWidth === largura) return;
+      largura = window.innerWidth;
+      alt = window.innerHeight;
+      pedir();
     };
 
     if (parado) {
@@ -158,11 +216,13 @@ export default function FioDourado() {
       return;
     }
     // recarregou no meio da página: começa perto de onde a pessoa está, sem percorrer tudo
-    if (altura.current < 0) atual = Math.max(atual, alvo() - window.innerHeight);
+    if (altura.current < 0) atual = Math.max(atual, alvo() - alt);
     pedir();
     window.addEventListener("scroll", pedir, { passive: true });
+    window.addEventListener("resize", aoRedimensionar);
     return () => {
       window.removeEventListener("scroll", pedir);
+      window.removeEventListener("resize", aoRedimensionar);
       cancelAnimationFrame(quadro);
     };
   }, [trechos]);
@@ -210,7 +270,7 @@ export default function FioDourado() {
           )}
         </svg>
       ))}
-      <div ref={centelha} className="absolute left-0 top-0 opacity-0 transition-opacity duration-500">
+      <div ref={centelha} className="absolute left-0 top-0 opacity-0 transition-opacity duration-500 will-change-transform">
         <div className="absolute -left-5 -top-5 h-10 w-10 rounded-full bg-[radial-gradient(circle,rgb(255_236_190/0.95),rgb(233_200_120/0.35)_40%,transparent_70%)]" />
         <svg viewBox="-10 -10 20 20" className="absolute -left-2.5 -top-2.5 h-5 w-5">
           <path d="M0-8 6 0 0 8-6 0Z" fill="#fff3d2" stroke="#a17a35" strokeWidth="1.5" />

@@ -1,9 +1,19 @@
 "use client";
 
 import { useEffect, useState, type CSSProperties } from "react";
+import Estrelinhas from "@/components/Estrelinhas";
 import RsvpForm from "@/components/RsvpForm";
 import Surge, { Titulo } from "@/components/Surge";
 import { dataPorExtenso, RSVP_DEADLINE } from "@/lib/wedding";
+
+const ESTRELAS = [
+  [88, 5, 13],
+  [20, 9, 10],
+  [77, 15, 9],
+  [93, 24, 11],
+  [12, 91, 11],
+  [84, 94, 13],
+];
 
 const PRAZO = dataPorExtenso(RSVP_DEADLINE);
 
@@ -30,7 +40,8 @@ export default function RsvpSection() {
     <section id="confirmar-presenca" className="relative -mt-px scroll-mt-14 bg-noite pb-20 pt-10 text-papel">
       {/* o recorte fica só no céu: a lista de sugestões do formulário pode passar da borda da seção */}
       <div className="absolute inset-0 overflow-hidden" aria-hidden="true">
-        <div className="estrelas piscam absolute inset-0" />
+        <div className="estrelas absolute inset-0" />
+        <Estrelinhas lista={ESTRELAS} />
         <span className="cadente left-[12%] top-16" style={{ "--ini": "3s" } as CSSProperties} />
       </div>
       <div className="relative z-[2] mx-auto max-w-xl px-5">

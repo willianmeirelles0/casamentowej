@@ -7,6 +7,7 @@ import LocationSection from "@/components/LocationSection";
 import Navbar from "@/components/Navbar";
 import OurStory from "@/components/OurStory";
 import Roleta from "@/components/Roleta";
+import PausaForaDaTela from "@/components/PausaForaDaTela";
 import RsvpSection from "@/components/RsvpSection";
 
 export default function Home() {
@@ -28,6 +29,7 @@ export default function Home() {
           <Footer />
         </div>
         <FioDourado />
+        <PausaForaDaTela />
       </main>
     </>
   );

@@ -49,7 +49,7 @@ function CartaoLocal({ title, venueName, address, reference, mapQuery, photo }: 
 
 export default function LocationSection() {
   return (
-    <section id="local" className="papel-grao relative scroll-mt-14 pb-[23rem] pt-6" style={{ background: FUNDO_LOCAL }}>
+    <section id="local" className="papel-grao grao-no-fim relative scroll-mt-14 pb-[23rem] pt-6" style={{ background: FUNDO_LOCAL }}>
       <div className="relative z-[2] mx-auto max-w-5xl px-4 sm:px-6">
         <div data-fio="dir" className="mx-auto w-fit px-3 text-center">
           <Titulo className="text-cafe">Local</Titulo>

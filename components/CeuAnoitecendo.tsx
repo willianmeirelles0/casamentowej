@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import Estrelinhas from "@/components/Estrelinhas";
 
 /** Posição (% da largura, % da altura) e tamanho em px. Poucas e pequenas no pôr do sol, mais
  *  cheias perto da noite. O lado direito fica livre para o fio dourado. */
@@ -25,17 +25,8 @@ const ESTRELAS = [
 export default function CeuAnoitecendo() {
   return (
     <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[23rem] overflow-hidden" aria-hidden="true">
-      <div className="estrelas piscam absolute inset-0 [mask-image:linear-gradient(transparent_12%,#000_65%)]" />
-      {ESTRELAS.map(([x, y, t], i) => (
-        <svg
-          key={i}
-          viewBox="-10 -10 20 20"
-          className="estrelinha absolute"
-          style={{ left: `${x}%`, top: `${y}%`, width: t, height: t, "--ini": `${-((i * 1.7) % 4)}s` } as CSSProperties}
-        >
-          <path d="M0-10Q1.3-1.3 10 0 1.3 1.3 0 10-1.3 1.3-10 0-1.3-1.3 0-10Z" fill="#fffaf0" />
-        </svg>
-      ))}
+      <div className="estrelas absolute inset-0 [mask-image:linear-gradient(transparent_12%,#000_65%)]" />
+      <Estrelinhas lista={ESTRELAS} />
       <div className="lua-cheia absolute left-[15%] top-[41%] h-24 w-24 sm:left-[24%] sm:h-28 sm:w-28">
         <svg viewBox="0 0 96 96" className="h-full w-full">
           <defs>

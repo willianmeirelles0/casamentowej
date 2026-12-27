@@ -7,7 +7,7 @@ const CORES = ["#b99a5b", "#a9a276", "#cdb583"];
  *  navegador desenharem o mesmo. */
 export default function FolhasCaindo({ quantas = 7 }: { quantas?: number }) {
   return (
-    <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+    <div className="folhas pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
       {Array.from({ length: quantas }, (_, i) => (
         <svg
           key={i}
