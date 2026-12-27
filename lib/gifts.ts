@@ -12,6 +12,14 @@ export type Gift = {
 
 export const GIFTS: Gift[] = [
   {
+    id: "lua-de-mel",
+    txid: "LUADEMEL",
+    name: "Sociedade Vitalícia da Lua de Mel",
+    description: "Torne se sócio oficial da viagem dos noivos.",
+    price: 1000,
+    image: "/images/gifts/lua-de-mel.jpg",
+  },
+  {
     id: "sindicato-maridos",
     txid: "SINDMARIDOS",
     name: "Contribuição para o Sindicato dos Maridos",
@@ -59,14 +67,6 @@ export const GIFTS: Gift[] = [
     name: "Investimento em Harmonia Conjugal",
     description: "Porque até casamento tem plano de negócio.",
     price: 700,
-  },
-  {
-    id: "lua-de-mel",
-    txid: "LUADEMEL",
-    name: "Sociedade Vitalícia da Lua de Mel",
-    description: "Torne se sócio oficial da viagem dos noivos.",
-    price: 1000,
-    image: "/images/gifts/lua-de-mel.jpg",
   },
   {
     id: "pix-da-intuicao",

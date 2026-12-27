@@ -1,20 +1,22 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 import { useAudioExperiencia } from "@/components/experiencia/AudioContext";
 import { limitar, menosMovimento, suave } from "@/lib/movimento";
 import { COUPLE } from "@/lib/wedding";
 
 /** Panorama com fundo transparente: igreja à esquerda, Casa da Serra à direita. As versões de
  *  dia e de noite precisam ter exatamente o mesmo enquadramento (ver README). */
-const PANORAMA = { dia: "/images/v2/panorama-dia.webp", noite: "/images/v2/panorama-noite.webp", proporcao: 2400 / 820 };
+const PANORAMA = { dia: "/images/v2/panorama-dia.webp", noite: "/images/v2/panorama-noturno.webp", proporcao: 2400 / 820 };
 
 const DURACAO_MS = 8500;
-const ESPERA_MS = 1900;
+const ESPERA_MS = 3600; // os nomes terminam de ser escritos antes de o sol andar
 const MARGEM_X = 0.15; // o sol anda entre 15% e 85% da largura
 
 const DICA_LUA = "Arraste a lua para reviver o dia";
+
+const atraso = (s: number) => ({ "--ini": `${s}s` }) as CSSProperties;
 
 const HORARIOS = [
   [0.45, "tarde"],
@@ -68,8 +70,7 @@ export default function Hero() {
     discoPoente.current!.style.opacity = String(poente);
     lua.current!.style.opacity = String(suave(t, 0.7, 0.84));
 
-    texto.current!.style.color = t > 0.6 ? "#fdf4e0" : "#2a1a2b";
-    s.dataset.ceu = t > 0.6 ? "noite" : "dia";
+    texto.current!.style.color = t > 0.6 ? "#f6e7c4" : "#3a2a1c";
     astro.current.setAttribute("aria-valuenow", String(Math.round(t * 100)));
     astro.current.setAttribute("aria-valuetext", HORARIOS.find(([ate]) => t < ate)![1]);
   }, []);
@@ -123,7 +124,6 @@ export default function Hero() {
       id="topo"
       ref={secao}
       tabIndex={-1}
-      data-ceu="dia"
       className="cena relative h-[100svh] min-h-[34rem] overflow-hidden outline-none"
     >
       <div className="papel-grao absolute inset-0">
@@ -133,10 +133,11 @@ export default function Hero() {
           <div className="cena-camada estrelas" />
         </div>
         <div ref={nuvens} className="absolute left-0 top-[14svh] h-[34svh] w-[max(170vw,60rem)]">
-          <Image src="/images/v2/nuvens.webp" alt="" fill sizes="1200px" loading="eager" className="object-contain object-left" />
+          <Image src="/images/v2/nuvens.webp" alt="" fill sizes="1200px" loading="eager" className="nuvens-vento object-contain object-left" />
         </div>
       </div>
 
+      <div className="cena-astro">
       <div
         ref={astro}
         role="slider"
@@ -151,13 +152,13 @@ export default function Hero() {
         onPointerUp={() => (arrastando.current = false)}
         onPointerCancel={() => (arrastando.current = false)}
         onKeyDown={aoTeclar}
-        className="absolute left-0 top-0 z-20 -ml-11 -mt-11 grid h-[5.5rem] w-[5.5rem] cursor-grab touch-pan-y place-items-center rounded-full active:cursor-grabbing"
+        className="absolute left-0 top-0 -ml-11 -mt-11 grid h-[5.5rem] w-[5.5rem] cursor-grab touch-pan-y place-items-center rounded-full active:cursor-grabbing"
       >
         <span
           ref={sol}
           className="col-start-1 row-start-1 grid h-12 w-12 place-items-center rounded-full bg-[#ffe9a3] shadow-[0_0_34px_14px_rgb(255_233_163/0.65)]"
         >
-          <span ref={discoPoente} className="h-12 w-12 rounded-full bg-[#ff9a5a] opacity-0 shadow-[0_0_44px_18px_rgb(255_140_80/0.6)]" />
+          <span ref={discoPoente} className="h-12 w-12 rounded-full bg-[#f6b27a] opacity-0 shadow-[0_0_44px_18px_rgb(246_178_122/0.6)]" />
         </span>
         <span ref={lua} className="col-start-1 row-start-1 h-12 w-12 opacity-0 drop-shadow-[0_0_16px_rgb(220_228_255/0.75)]">
           {/* 24/04/2027: quatro dias depois da lua cheia, cerca de 85% iluminada */}
@@ -173,33 +174,62 @@ export default function Hero() {
           </svg>
         </span>
       </div>
+      </div>
 
-      <div ref={faixa} className="absolute bottom-0 left-0" style={{ height: "var(--h-faixa)", aspectRatio: PANORAMA.proporcao }}>
+      <div className="cena-zoom" style={{ aspectRatio: PANORAMA.proporcao }}>
+      {/* continua o cenário para a esquerda (espelhado): só aparece na borda da janela da capa */}
+      <div className="absolute inset-y-0 right-full w-[7%] overflow-hidden">
+        <div className="absolute inset-y-0 right-0 -scale-x-100" style={{ aspectRatio: PANORAMA.proporcao }}>
+          <Image src={PANORAMA.dia} alt="" fill loading="eager" sizes="(max-width: 640px) 300vw, 150vw" className="object-cover" />
+        </div>
+      </div>
+      <div ref={faixa} className="absolute inset-0">
         <Image src={PANORAMA.dia} alt="Aquarela da Igreja São Bento e da Casa da Serra entre os parreirais da Serra Gaúcha" fill preload sizes="(max-width: 640px) 300vw, 150vw" className="object-cover" />
         <div ref={noite} className="absolute inset-0 opacity-0">
           <Image src={PANORAMA.noite} alt="" fill loading="eager" sizes="(max-width: 640px) 300vw, 150vw" className="object-cover" />
         </div>
-        <div ref={calor} className="absolute inset-0 bg-gradient-to-t from-[#f0a060] via-[#f0a060]/60 to-transparent opacity-0" />
+        <div ref={calor} className="absolute inset-0 bg-gradient-to-t from-[#d99a6c] via-[#d99a6c]/60 to-transparent opacity-0" />
+      </div>
       </div>
 
-      <div ref={texto} className="hero-texto pointer-events-none absolute inset-x-0 top-[max(4rem,9.5svh)] z-10 px-5 text-center transition-colors duration-700">
-        <p className="text-[clamp(0.95rem,2.1svh,1.15rem)]">Save the date</p>
-        <h1 className="mt-[1svh] font-titulo text-[clamp(2.3rem,min(11.6vw,6.2svh),5.4rem)] font-medium italic leading-[0.93] tracking-[-0.03em] lg:text-[min(5.6vw,8.5svh)]">
-          <span className="block whitespace-nowrap lg:inline">{COUPLE.bride}</span>{" "}
-          <span className="block text-[0.72em] leading-[0.95] lg:inline lg:text-[1em]">&amp;</span>{" "}
-          <span className="block whitespace-nowrap lg:inline">{COUPLE.groom}</span>
+      <div ref={texto} className="pointer-events-none absolute inset-x-0 top-[max(3.9rem,9svh)] z-10 text-center transition-colors duration-700">
+        <p className="aparece text-[clamp(1rem,2.2svh,1.2rem)] font-medium" style={atraso(0.5)}>
+          Save the date
+        </p>
+        <h1 className="mt-[0.6svh] text-[min(14.4vw,8.2svh)] leading-[1.02] lg:text-[min(6.4vw,11svh)]">
+          <span className="assinatura escreve block whitespace-nowrap px-[0.2em] lg:inline-block" style={atraso(0.8)}>
+            {COUPLE.bride}
+          </span>{" "}
+          <span className="aparece block font-titulo text-[0.46em] italic leading-[1.1] lg:inline-block lg:px-[0.3em]" style={atraso(1.7)}>
+            &amp;
+          </span>{" "}
+          <span className="assinatura escreve block whitespace-nowrap px-[0.2em] lg:inline-block" style={atraso(1.9)}>
+            {COUPLE.groom}
+          </span>
         </h1>
-        <p className="mt-[1.6svh] font-titulo text-[clamp(1.4rem,3.6svh,2.1rem)] tracking-[0.04em]">24.04.27</p>
-        <p className="text-[clamp(0.95rem,2.1svh,1.15rem)]">Prepare-se para o nosso grande dia!</p>
+        <p className="aparece mt-[1.6svh] flex items-center justify-center gap-4 font-titulo text-[clamp(1.3rem,3.2svh,1.9rem)] leading-none tracking-[0.14em] before:h-px before:w-14 before:bg-current after:h-px after:w-14 after:bg-current" style={atraso(2.9)}>
+          24.04.27
+        </p>
+        <p className="aparece mt-[1.2svh] text-[clamp(1rem,2.2svh,1.2rem)] font-medium" style={atraso(3.1)}>
+          Prepare-se para o nosso grande dia!
+        </p>
       </div>
+
+      {/* de onde o fio dourado sai e por onde ele desvia da dica */}
+      <span data-fio="ponto" className="absolute bottom-[17svh] left-1/2 h-px w-px" />
+      <span data-fio="ponto" className="absolute bottom-[5svh] left-[90%] h-px w-px" />
 
       <p
-        className={`pointer-events-none absolute inset-x-0 bottom-[max(1.4rem,3.4svh)] z-10 text-center text-[0.95rem] text-papel [text-shadow:0_1px_8px_rgb(12_18_48/0.9)] transition-opacity duration-1000 ${
+        className={`pointer-events-none absolute inset-x-0 bottom-[max(1.4rem,3.4svh)] z-10 text-center text-[0.95rem] text-papel [text-shadow:0_1px_8px_rgb(19_11_34/0.95)] transition-opacity duration-1000 ${
           dica ? "opacity-100" : "opacity-0"
         }`}
       >
         {dica || DICA_LUA}
       </p>
+      {/* a noite termina numa curva de papel, e a página clareia */}
+      <svg viewBox="0 0 400 24" preserveAspectRatio="none" className="absolute inset-x-0 -bottom-px h-[2.2svh] w-full" aria-hidden="true">
+        <path d="M0 24V14C90-4 180 26 270 12s100-8 130-2v14Z" fill="#fdfaf3" />
+      </svg>
     </section>
   );
 }

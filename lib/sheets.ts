@@ -84,3 +84,22 @@ export async function readRows(sheetTabName: string): Promise<string[][]> {
   const rows = res.data.values ?? [];
   return rows.slice(1).map((row) => row.map((cell) => String(cell ?? "")));
 }
+
+export function sheetsConfigurado() {
+  return Boolean(
+    process.env.GOOGLE_SHEETS_CLIENT_EMAIL?.trim() &&
+      process.env.GOOGLE_SHEETS_PRIVATE_KEY &&
+      process.env.GOOGLE_SHEETS_SHEET_ID?.trim(),
+  );
+}
+
+/** Data e hora no fuso de Brasília, no formato que a planilha entende como data. */
+export function agoraBrasilia() {
+  return new Date().toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" }).replace(",", "");
+}
+
+/** Evita que um texto digitado pelo convidado vire fórmula na planilha. */
+export function textoSeguro(v: string) {
+  const t = v.replace(/\s+/g, " ").trim().slice(0, 1000);
+  return /^[=+\-@]/.test(t) ? `'${t}` : t;
+}

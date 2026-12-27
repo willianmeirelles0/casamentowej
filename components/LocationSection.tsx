@@ -1,5 +1,6 @@
 import Image from "next/image";
-import Surge from "@/components/Surge";
+import Anoitecer from "@/components/Anoitecer";
+import Surge, { Titulo } from "@/components/Surge";
 import { CEREMONY, RECEPTION } from "@/lib/wedding";
 
 type LocalProps = {
@@ -14,21 +15,21 @@ type LocalProps = {
 function CartaoLocal({ title, venueName, address, reference, mapQuery, photo }: LocalProps) {
   const busca = encodeURIComponent(mapQuery);
   return (
-    <article className="overflow-hidden rounded-[2rem] bg-papel shadow-[0_20px_36px_-18px_rgb(74_18_38/0.5)]">
-      <div className="relative aspect-[16/10]">
-        <Image src={photo} alt={venueName} fill sizes="(max-width: 768px) 92vw, 500px" className="object-cover" />
+    <article data-fio="ponto" className="overflow-hidden rounded-[2rem] bg-papel shadow-[0_20px_36px_-18px_rgb(58_42_28/0.5)]">
+      <div className="relative aspect-[16/10] overflow-hidden">
+        <Image src={photo} alt={venueName} fill sizes="(max-width: 768px) 92vw, 500px" className="paralaxe object-cover" />
       </div>
       <div className="px-6 pb-6 pt-5">
-        <p className="text-base">{title}</p>
-        <h3 className="font-titulo text-[1.9rem] leading-tight text-vinho">{venueName}</h3>
+        <p className="text-base font-semibold text-ouro-escuro">{title}</p>
+        <h3 className="font-titulo text-[1.7rem] leading-tight text-cafe">{venueName}</h3>
         <p className="mt-3 text-base leading-relaxed">
           {address}
-          {reference && <span className="block text-tinta/75">({reference})</span>}
+          {reference && <span className="block text-tinta">({reference})</span>}
         </p>
         <iframe
           title={`Mapa: ${venueName}`}
           src={`https://www.google.com/maps?q=${busca}&output=embed`}
-          className="mt-5 h-56 w-full rounded-2xl border-0 bg-manha"
+          className="mt-5 h-56 w-full rounded-2xl border-0 bg-ceu"
           loading="lazy"
           referrerPolicy="no-referrer-when-downgrade"
         />
@@ -36,7 +37,7 @@ function CartaoLocal({ title, venueName, address, reference, mapQuery, photo }: 
           href={`https://www.google.com/maps/dir/?api=1&destination=${busca}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-4 flex min-h-12 items-center justify-center rounded-full bg-vinho px-6 text-base font-medium text-papel transition-colors hover:bg-vinho-fundo"
+          className="mt-4 flex min-h-12 items-center justify-center rounded-full bg-cafe px-6 text-base font-medium text-papel transition-colors hover:bg-cafe-fundo"
         >
           Como chegar
         </a>
@@ -47,13 +48,13 @@ function CartaoLocal({ title, venueName, address, reference, mapQuery, photo }: 
 
 export default function LocationSection() {
   return (
-    <section id="local" className="scroll-mt-14 bg-gradient-to-b from-poente to-lilas pb-20 pt-14">
-      <div className="mx-auto max-w-5xl px-4 sm:px-6">
-        <Surge className="px-2">
-          <h2 className="titulo text-vinho-fundo">Local</h2>
-        </Surge>
-        <div className="mt-10 grid gap-7 md:grid-cols-2">
-          <Surge desfoque={false}>
+    <section id="local" className="scroll-mt-14 bg-gradient-to-b from-creme to-champanhe pt-6">
+      <div className="relative z-[2] mx-auto max-w-5xl px-4 sm:px-6">
+        <div data-fio="dir" className="w-fit px-3">
+          <Titulo className="text-cafe">Local</Titulo>
+        </div>
+        <div className="mt-8 grid gap-7 md:grid-cols-2">
+          <Surge de="esquerda">
             <CartaoLocal
               title="Cerimônia"
               venueName={CEREMONY.venueName}
@@ -62,7 +63,7 @@ export default function LocationSection() {
               photo="/images/igreja-sao-bento.jpg"
             />
           </Surge>
-          <Surge desfoque={false}>
+          <Surge de="direita">
             <CartaoLocal
               title="Recepção"
               venueName={RECEPTION.venueName}
@@ -74,6 +75,7 @@ export default function LocationSection() {
           </Surge>
         </div>
       </div>
+      <Anoitecer />
     </section>
   );
 }

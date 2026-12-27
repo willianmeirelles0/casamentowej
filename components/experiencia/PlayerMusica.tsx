@@ -2,6 +2,7 @@
 
 import { useAudioExperiencia } from "@/components/experiencia/AudioContext";
 
+/** Botão da trilha. Fica na barra do topo para nunca cobrir preços nem textos. */
 export default function PlayerMusica() {
   const { tocando, audioOk, convitePronto, alternarMusica } = useAudioExperiencia();
 
@@ -13,18 +14,14 @@ export default function PlayerMusica() {
       onClick={alternarMusica}
       aria-label={tocando ? "Pausar música" : "Tocar música"}
       aria-pressed={tocando}
-      className="fixed z-50 grid h-12 w-12 place-items-center rounded-full bg-papel/90 text-vinho shadow-[0_6px_18px_-6px_rgb(12_18_48/0.6)]"
-      style={{
-        bottom: "max(16px, env(safe-area-inset-bottom))",
-        left: "max(16px, env(safe-area-inset-left))",
-      }}
+      className="grid h-11 w-11 place-items-center"
     >
       <svg
         viewBox="0 0 24 24"
         className={`h-6 w-6 ${tocando ? "nota-balanca" : ""}`}
         fill="none"
         stroke="currentColor"
-        strokeWidth="1.6"
+        strokeWidth="1.7"
         strokeLinecap="round"
         strokeLinejoin="round"
         aria-hidden="true"
@@ -32,6 +29,7 @@ export default function PlayerMusica() {
         <path d="M9 18V5l10-2v13" />
         <circle cx="6" cy="18" r="3" />
         <circle cx="16" cy="16" r="3" />
+        {!tocando && <path d="M3 3l18 18" />}
       </svg>
     </button>
   );

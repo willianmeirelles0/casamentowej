@@ -65,9 +65,10 @@ export default function Roleta() {
   const soltar = () => (dedo.current = null);
 
   return (
-    <section className="flex flex-col items-center gap-10 bg-gradient-to-b from-papel to-manha px-4 pb-20 pt-16">
+    <section className="flex flex-col items-center gap-10 bg-gradient-to-b from-papel to-ceu px-4 pb-14 pt-14">
       <div
         ref={caixa}
+        data-fio="ponto"
         onPointerDown={(e) => {
           e.currentTarget.setPointerCapture(e.pointerId);
           dedo.current = { a: anguloDo(e), t: e.timeStamp };
@@ -75,31 +76,31 @@ export default function Roleta() {
         onPointerMove={aoMover}
         onPointerUp={soltar}
         onPointerCancel={soltar}
-        className="relative grid aspect-square w-[min(94vw,29rem)] cursor-grab touch-pan-y select-none place-items-center active:cursor-grabbing"
+        className="relative z-[2] grid aspect-square w-[min(94vw,29rem)] cursor-grab touch-pan-y select-none place-items-center active:cursor-grabbing"
       >
-        <svg viewBox="0 0 400 400" className="absolute inset-0 drop-shadow-[0_18px_26px_rgb(74_18_38/0.28)]" aria-hidden="true">
-          <circle cx="200" cy="200" r="196" fill="#fbf8f1" />
+        <svg viewBox="0 0 400 400" className="absolute inset-0 drop-shadow-[0_18px_26px_rgb(58_42_28/0.3)]" aria-hidden="true">
+          <circle cx="200" cy="200" r="196" fill="#fdfaf3" />
           <g ref={aro}>
-            <circle cx="200" cy="200" r="188" fill="#6b1e36" />
-            <path d={RAMO} fill="none" stroke="#c9a7a0" strokeWidth="1.6" />
+            <circle cx="200" cy="200" r="188" fill="#5b4129" />
+            <path d={RAMO} fill="none" stroke="#b8955a" strokeWidth="1.6" />
             {Array.from({ length: 18 }, (_, i) => {
               const base = `rotate(${i * 20} 200 200)`;
               return i % 3 === 2 ? (
-                <CachoUva key={i} transform={`${base} translate(200 38) scale(1.35)`} cor="#e7b9a2" nervura="#6b1e36" />
+                <CachoUva key={i} transform={`${base} translate(200 38) scale(1.35)`} cor="#d9bc7c" nervura="#5b4129" />
               ) : (
-                <FolhaParreira key={i} transform={`${base} translate(200 ${i % 3 ? 45 : 31}) rotate(${i % 3 ? 160 : 12}) scale(.98)`} cor="#f6eadb" nervura="#6b1e36" />
+                <FolhaParreira key={i} transform={`${base} translate(200 ${i % 3 ? 45 : 31}) rotate(${i % 3 ? 160 : 12}) scale(.98)`} cor="#e9d3a1" nervura="#5b4129" />
               );
             })}
           </g>
-          <circle cx="200" cy="200" r="139" fill="#fbf8f1" />
-          <circle cx="200" cy="200" r="133" fill="none" stroke="#6b1e36" strokeWidth="1" />
+          <circle cx="200" cy="200" r="139" fill="#fdfaf3" />
+          <circle cx="200" cy="200" r="133" fill="none" stroke="#a98545" strokeWidth="1.5" />
         </svg>
         <div className="pointer-events-none relative">
           <Countdown />
         </div>
       </div>
 
-      <a href="#historia" className="flex min-h-11 items-center rounded-full border border-vinho/40 px-7 text-base font-medium text-vinho transition-colors hover:bg-vinho hover:text-papel">
+      <a href="#historia" data-fio="ponto" className="relative z-[2] flex min-h-12 items-center rounded-full border border-ouro bg-papel px-8 text-base font-semibold text-cafe transition-colors hover:bg-cafe hover:text-papel">
         Explore o site
       </a>
     </section>

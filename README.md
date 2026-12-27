@@ -7,10 +7,11 @@ Feito em Next.js (App Router) + TypeScript + Tailwind CSS, pronto para deploy na
 
 ## Funcionalidades
 
-- Capa de abertura com janela oval, trilha sonora e cena em que o sol cruza o céu até virar
-  lua (dá para arrastar e reviver o dia)
-- Roleta giratória em volta do contador, foto para raspar, estrada que se desenha com a
-  rolagem, envelope que abre e varal de luzes que acende conforme o RSVP é preenchido
+- Capa de abertura em papel marfim com o monograma, janela oval, trilha sonora e cena em que o
+  sol cruza o céu até virar lua (dá para arrastar e reviver o dia)
+- Fio dourado que percorre a página inteira, da igreja até a confirmação de presença
+- Roleta giratória em volta do contador, foto para raspar, carrossel que passa sozinho, serras
+  que anoitecem e envelope com lacre que se abre sozinho
 - Contador regressivo até a cerimônia
 - Nossa história, "o grande dia" e local (com mapas do Google Maps embutidos)
 - Lista de presentes com geração de QR code Pix estático (BR Code / EMV), sem gateway de
@@ -66,32 +67,34 @@ GOOGLE_SHEETS_SHEET_ID=
 5. Copie o ID da planilha (o trecho da URL entre `/d/` e `/edit`) para
    `GOOGLE_SHEETS_SHEET_ID`.
 
-Cada confirmação de presença vira uma linha na aba `RSVP` com: data/hora, nome completo,
-presença (Sim/Não), quantidade de acompanhantes, nomes dos acompanhantes, restrição
-alimentar e mensagem. Cada clique em "Já presenteei" tenta gravar uma linha extra na aba
-`Presentes` (data/hora, nome do presente, valor, nome de quem presenteou, se informado); essa
-gravação é apenas um reforço, a marcação principal do presente como "dado" já funciona via
-`localStorage` no navegador do convidado mesmo se o Sheets falhar.
+Cada confirmação de presença vira uma linha na aba `RSVP`. As colunas A a G são as mesmas que a
+versão 1 já usava (data/hora, quem respondeu, Sim/Não, quantidade de acompanhantes que vão, nomes
+deles, restrição alimentar, mensagem); a versão 2 não pergunta restrição alimentar e deixa essa
+coluna vazia. Depois vêm H (quem vai), I (quem não vai) e J (total confirmados). Quem responde de
+novo gera outra linha: vale a mais recente. Cada clique em "Já presenteei" tenta gravar uma linha
+extra na aba `Presentes` (data/hora, nome do presente, valor); essa gravação é apenas um reforço, a
+marcação do presente como "dado" já funciona via `localStorage` mesmo se o Sheets falhar.
 
-### Lista de convidados (autocomplete no RSVP)
+### Lista de convidados (quem pode confirmar)
 
-A aba `Convidados` alimenta o autocomplete do campo "Nome completo" no formulário de RSVP.
-Tem duas colunas, sem cabeçalho especial (a primeira linha é ignorada, pode ser um título):
+Só confirma presença quem está na aba `Convidados`. São duas colunas, e a primeira linha é
+ignorada (pode ser um título):
 
 | Nome              | Acompanhantes                |
 |-------------------|-------------------------------|
 | Larisse Fontana   | Flávio Fontana                |
-| Flávio Fontana    | Larisse Fontana                |
 | Marcos Andrioli   | (deixe vazio se não tiver)     |
 
-Ao digitar o nome, o convidado aparece numa lista de sugestões; ao clicar, o campo
-"Acompanhantes" vira uma lista de seleção múltipla só com os nomes cadastrados na coluna
-`Acompanhantes` daquela linha (separados por vírgula, se houver mais de um). Se a linha não
-tiver ninguém na coluna `Acompanhantes`, essa opção simplesmente não aparece para essa
-pessoa. Quem digitar um nome que não está na lista continua vendo os campos antigos
-(quantidade + nome dos acompanhantes em texto livre), então convidados fora da lista não
-ficam travados. Vocês podem editar essa aba a qualquer momento, direto no Google Sheets; a
-lista é buscada pelo site a cada poucos minutos (cache de 5 minutos).
+Cada linha é um convite. A pessoa digita pelo menos 3 letras, escolhe o nome (o próprio ou o de um
+acompanhante) e responde "Vou" ou "Não vou" por todos do convite. Não há campo livre para incluir
+gente de fora, e o servidor recusa nomes que não são do convite. Alterações na planilha aparecem
+no site em até 1 minuto.
+
+Para testar sem planilha, rode `npm run dev` sem as variáveis do Google: o site usa uma lista de
+exemplo (`DEMO` em `lib/guests.ts`) e não grava nada.
+
+O prazo e o contato de WhatsApp ficam em `lib/wedding.ts` (`RSVP_DEADLINE_LABEL` e `CONTACT`).
+Enquanto estiverem `null`, o texto diz "até a data combinada" e o botão de WhatsApp não aparece.
 
 ### Como configurar o Pix
 
@@ -113,7 +116,7 @@ Para trocar uma imagem, substitua o arquivo mantendo nome e formato. Medidas rec
 | Onde | Arquivo | Medida |
 |---|---|---|
 | Cena da abertura, dia | `public/images/v2/panorama-dia.webp` | 3600 x 1230 (mínimo 2400 x 820), fundo transparente |
-| Cena da abertura, noite | `public/images/v2/panorama-noite.webp` | igual à do dia, mesmo enquadramento |
+| Cena da abertura, noite | `public/images/v2/panorama-noturno.webp` | igual à do dia, mesmo enquadramento |
 | Nuvens | `public/images/v2/nuvens.webp` | 1600 x 520, fundo transparente |
 | Foto para raspar | `public/images/pedido-de-namoro.jpg` | 1200 x 1600 (3:4) |
 | Carrossel | `public/images/casal/` (lista em `lib/gallery.ts`) | 1080 x 1350 (4:5) |
@@ -127,6 +130,7 @@ Para trocar uma imagem, substitua o arquivo mantendo nome e formato. Medidas rec
   proporção mudar, ajuste `PANORAMA.proporcao` em `components/Hero.tsx`.
 - **O grande dia**: `components/BigDay.tsx` recorta os dois medalhões ovais do mesmo arquivo.
   Com duas artes separadas, basta apontar cada `Medalhao` para a sua.
+- **Monograma**: `components/icons/Monograma.tsx` (vetor). O ícone da aba é `app/icon.svg`.
 - **O pedido de casamento**: vídeo do YouTube, constante `PROPOSAL_VIDEO_ID` em
   `components/OurStory.tsx`.
 - Fotos `.HEIC` do iPhone precisam ser convertidas para `.jpg` antes.
@@ -150,8 +154,8 @@ escolhida. Formatos: `.mp3` funciona em todos os navegadores relevantes; não h�
 
 ## Conteúdo a revisar antes de publicar
 
-- `lib/wedding.ts`: e-mail e WhatsApp de contato (`CONTACT`) estão com valores de exemplo,
-  troque pelos reais.
+- `lib/wedding.ts`: prazo de confirmação e contato de WhatsApp (ver "Lista de convidados").
+- `public/audio/trilha.mp3`: ainda é o som provisório.
 
 ## Deploy na Vercel
 

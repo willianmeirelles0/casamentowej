@@ -71,25 +71,25 @@ export default function GiftCard({ gift, given, onMarkGiven }: GiftCardProps) {
   }
 
   return (
-    <article className={`flex h-full flex-col overflow-hidden rounded-3xl ${gift.featured ? "bg-vinho text-papel" : "bg-papel text-tinta"} ${gift.image ? "md:flex-row" : ""} ${given ? "opacity-70" : ""}`}>
+    <article className={`flex h-full flex-col overflow-hidden rounded-3xl ${gift.featured ? "border border-ouro-claro/70 bg-cafe text-papel" : "bg-papel text-tinta"} ${gift.image ? "md:flex-row" : ""} ${given ? "opacity-70" : ""}`}>
       {gift.image && (
         <div className="relative aspect-[1000/544] md:aspect-auto md:min-h-[16.5rem] md:w-1/2 md:shrink-0">
           <Image src={gift.image} alt="" fill sizes="(max-width: 640px) 92vw, 460px" className="object-cover" />
         </div>
       )}
       <div className={`flex flex-1 flex-col px-6 pb-6 pt-5 ${gift.featured ? "items-center py-9 text-center" : ""}`}>
-        <h3 className={`font-titulo leading-[1.08] ${gift.featured ? "text-[2.5rem] italic" : "text-[1.55rem] text-vinho"}`}>{gift.name}</h3>
-        <p className={`mt-2 max-w-md text-base leading-relaxed ${gift.featured ? "text-papel/90" : "text-tinta/85"}`}>&ldquo;{gift.description}&rdquo;</p>
+        <h3 className={`font-titulo leading-[1.18] ${gift.featured ? "text-[2rem]" : "text-[1.4rem] text-cafe"}`}>{gift.name}</h3>
+        <p className={`mt-2 max-w-md text-base leading-relaxed ${gift.featured ? "text-papel" : "text-tinta"}`}>&ldquo;{gift.description}&rdquo;</p>
         <div className={`mt-auto flex w-full items-center justify-between gap-4 pt-5 ${gift.featured ? "max-w-xs flex-col" : ""}`}>
-          <p className="font-titulo text-2xl [font-variant-numeric:lining-nums]">{valor}</p>
+          <p className="font-titulo text-[1.4rem] [font-variant-numeric:lining-nums]">{valor}</p>
           {given ? (
-            <p className={`text-right text-base ${gift.featured ? "" : "text-folha"}`}>Presenteado com carinho ✓</p>
+            <p className={`text-right text-base ${gift.featured ? "" : "text-ouro-escuro"}`}>Presenteado com carinho ✓</p>
           ) : (
             <button
               type="button"
               onClick={handleOpen}
-              className={`min-h-12 rounded-full px-6 text-base font-medium transition-colors ${
-                gift.featured ? "w-full bg-luz text-vinho-fundo hover:bg-dourado" : "bg-vinho text-papel hover:bg-vinho-fundo"
+              className={`min-h-12 rounded-full px-6 text-base font-semibold transition-colors ${
+                gift.featured ? "w-full bg-ouro-claro text-cafe-fundo hover:bg-papel" : "bg-cafe text-papel hover:bg-cafe-fundo"
               }`}
             >
               Presentear
@@ -107,7 +107,7 @@ export default function GiftCard({ gift, given, onMarkGiven }: GiftCardProps) {
         <div className="flex flex-col items-center gap-4 px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-5 text-center">
           <div className="flex w-full items-start justify-between gap-4 text-left">
             <div>
-              <p className="font-titulo text-[1.6rem] leading-[1.1] text-vinho">{gift.name}</p>
+              <p className="font-titulo text-[1.6rem] leading-[1.1] text-cafe">{gift.name}</p>
               <p className="mt-1 font-titulo text-xl [font-variant-numeric:lining-nums]">{valor}</p>
             </div>
             <button type="button" onClick={() => folha.current?.close()} aria-label="Fechar" className="-mr-2 -mt-1 grid h-11 w-11 shrink-0 place-items-center text-3xl leading-none">
@@ -118,14 +118,14 @@ export default function GiftCard({ gift, given, onMarkGiven }: GiftCardProps) {
           {error && <p className="text-base text-red-800">{error}</p>}
           {brCode && (
             <>
-              <button type="button" onClick={handleCopy} className="min-h-[3.25rem] w-full rounded-full bg-vinho px-5 text-base font-medium text-papel">
+              <button type="button" onClick={handleCopy} className="min-h-[3.25rem] w-full rounded-full bg-cafe px-5 text-base font-medium text-papel">
                 {copied ? "Código copiado!" : "Copiar código Pix (copia e cola)"}
               </button>
-              {error && <textarea readOnly value={brCode} rows={3} onFocus={(e) => e.target.select()} aria-label="Código Pix" className="w-full rounded-xl border border-vinho/30 bg-white p-3 text-sm" />}
+              {error && <textarea readOnly value={brCode} rows={3} onFocus={(e) => e.target.select()} aria-label="Código Pix" className="w-full rounded-xl border border-cafe/30 bg-white p-3 text-sm" />}
               <div className="rounded-2xl bg-white p-3">
                 <QRCodeSVG value={brCode} size={176} level="M" />
               </div>
-              <button type="button" onClick={handleMarkGiven} disabled={marking} className="min-h-12 w-full rounded-full border border-folha px-5 text-base font-medium text-folha disabled:opacity-60">
+              <button type="button" onClick={handleMarkGiven} disabled={marking} className="min-h-12 w-full rounded-full border border-ouro-escuro px-5 text-base font-medium text-ouro-escuro disabled:opacity-60">
                 {marking ? "Registrando..." : "Já presenteei"}
               </button>
             </>

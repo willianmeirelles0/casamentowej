@@ -20,3 +20,18 @@ export const RECEPTION = {
   mapQuery:
     "Casa da Serra Restaurante, Linha Palmeiro, 420, Rodovia VRS 855, Caminhos de Pedra, Bento Gonçalves, RS, 95714-000",
 };
+
+export const COUPLE_LABEL = "Jéssica e Willian";
+export const WEDDING_DAY_LABEL = "dia 24 de abril";
+
+/** Prazo para confirmar presença (ex.: "10 de março de 2027"). Enquanto estiver null, a seção usa
+ *  "até a data combinada". */
+export const RSVP_DEADLINE_LABEL: string | null = null;
+
+/** Quem tira dúvidas pelo WhatsApp (ex.: { name: "Ana", role: "da organização", whatsapp:
+ *  "5554999999999", whatsappLabel: "(54) 99999-9999" }). Enquanto estiver null, o botão não aparece. */
+export const CONTACT: { name: string; role: string; whatsapp: string; whatsappLabel: string } | null = null;
+
+export function whatsappLink(numero: string, mensagem: string) {
+  return `https://wa.me/${numero}?text=${encodeURIComponent(mensagem)}`;
+}

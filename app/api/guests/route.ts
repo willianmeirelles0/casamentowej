@@ -1,31 +1,23 @@
-import { NextResponse } from "next/server";
-import { readRows } from "@/lib/sheets";
+import { NextResponse, type NextRequest } from "next/server";
+import { buscarConvidados, modoDemo } from "@/lib/guests";
+import { sheetsConfigurado } from "@/lib/sheets";
 
-export type Guest = {
-  name: string;
-  companions: string[];
-};
+const INDISPONIVEL = "Lista de convidados indisponível no momento.";
 
-// Evita bater no Google Sheets a cada visitante, mas ainda pega alterações recentes rápido.
-export const revalidate = 30;
-
-export async function GET() {
+/** Busca de convidados para o RSVP. Nunca expõe a lista inteira: só devolve quem bate com pelo
+ *  menos 3 letras digitadas, no máximo 6 resultados. */
+export async function GET(request: NextRequest) {
+  const q = (request.nextUrl.searchParams.get("q") ?? "").slice(0, 80);
+  if (q.trim().length < 3) return NextResponse.json({ results: [] });
+  if (!sheetsConfigurado() && !modoDemo()) return NextResponse.json({ error: INDISPONIVEL }, { status: 503 });
   try {
-    const rows = await readRows("Convidados");
-
-    const guests: Guest[] = rows
-      .map(([name, companionsRaw]) => ({
-        name: (name ?? "").trim(),
-        companions: (companionsRaw ?? "")
-          .split(",")
-          .map((c) => c.trim())
-          .filter(Boolean),
-      }))
-      .filter((guest) => guest.name.length > 0);
-
-    return NextResponse.json({ guests });
-  } catch (error) {
-    const message = error instanceof Error ? error.message : "Erro ao carregar convidados.";
-    return NextResponse.json({ error: message }, { status: 500 });
+    const encontrados = await buscarConvidados(q);
+    return NextResponse.json(
+      { results: encontrados.map((m) => ({ matched: m.matched, key: m.group.key, members: m.group.members })) },
+      { headers: { "Cache-Control": "private, max-age=30" } },
+    );
+  } catch (e) {
+    console.error("[guests]", e);
+    return NextResponse.json({ error: INDISPONIVEL }, { status: 502 });
   }
 }

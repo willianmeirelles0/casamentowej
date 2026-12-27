@@ -1,32 +1,52 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useSyncExternalStore, type CSSProperties } from "react";
 import CartaNoEnvelope from "@/components/CartaNoEnvelope";
 import GiftCard from "@/components/GiftCard";
+import Surge from "@/components/Surge";
 import { GIFTS } from "@/lib/gifts";
 import { getServerSnapshot, getSnapshot, markGiftGiven, subscribe } from "@/lib/givenGiftsStore";
 
-/** No computador, cartões com foto ou destaque ocupam a linha toda (e quem sobraria sozinho antes deles também). */
-const larga = (i: number) => Boolean(GIFTS[i]?.featured || GIFTS[i]?.image);
+/** No computador (duas colunas), cartões com foto ou destaque ocupam a linha toda, e também quem
+ *  ficaria sozinho logo antes de um deles. */
+const LARGOS = (() => {
+  let coluna = 0;
+  return GIFTS.map((g, i) => {
+    const larga = (x?: (typeof GIFTS)[number]) => !x || Boolean(x.featured || x.image);
+    if (larga(g) || (coluna === 0 && larga(GIFTS[i + 1]))) {
+      coluna = 0;
+      return true;
+    }
+    coluna = 1 - coluna;
+    return false;
+  });
+})();
 
 export default function GiftList() {
   const givenIds = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 
   return (
-    <section id="presentes" className="scroll-mt-14 bg-gradient-to-b from-lilas via-[#6d6aa3] via-60% to-noite pb-24 pt-14">
-      <div className="mx-auto max-w-5xl px-4 sm:px-6">
+    <section id="presentes" className="relative scroll-mt-14 overflow-hidden bg-noite pb-20 pt-8">
+      <div className="estrelas piscam absolute inset-0" aria-hidden="true" />
+      <span className="cadente left-[8%] top-24" style={{ "--ini": "1.5s" } as CSSProperties} aria-hidden="true" />
+      <span className="cadente left-[30%] top-[46%]" style={{ "--ini": "6s" } as CSSProperties} aria-hidden="true" />
+      <div className="relative z-[2] mx-auto max-w-5xl px-4 sm:px-6">
+        <div data-fio="ponto">
         <CartaNoEnvelope>
-          <h2 className="font-titulo text-[clamp(2.9rem,14vw,3.6rem)] font-medium italic leading-[0.92] tracking-[-0.025em] text-vinho">Lista de presentes</h2>
+          <h2 className="font-titulo text-[clamp(2.3rem,10.6vw,2.9rem)] leading-[1.05] tracking-[-0.02em] text-cafe">Lista de presentes</h2>
           <p className="mt-5 text-[1.0625rem] leading-relaxed">
             Sua presença já é o maior presente. Mas se quiser nos ajudar a começar essa nova
             fase com o pé direito (e com bom humor), separamos algumas cotas especiais.
           </p>
         </CartaNoEnvelope>
+        </div>
 
-        <div className="mt-10 grid gap-4 md:grid-cols-2">
+        <div className="mt-12 grid gap-5 md:grid-cols-2">
           {GIFTS.map((gift, i) => (
-            <div key={gift.id} className={larga(i) || (i % 2 === 0 && larga(i + 1)) ? "md:col-span-2" : ""}>
-              <GiftCard gift={gift} given={givenIds.includes(gift.id)} onMarkGiven={markGiftGiven} />
+            <div key={gift.id} data-fio={i % 2 ? "esq-meio" : "dir-meio"} className={LARGOS[i] ? "md:col-span-2" : ""}>
+              <Surge de={i % 2 ? "esquerda" : "direita"} className="h-full">
+                <GiftCard gift={gift} given={givenIds.includes(gift.id)} onMarkGiven={markGiftGiven} />
+              </Surge>
             </div>
           ))}
         </div>

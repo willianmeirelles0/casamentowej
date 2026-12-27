@@ -1,34 +1,56 @@
 @import "tailwindcss";
 
+/* Paleta da identidade do casal (papel marfim, dourado envelhecido, marrom café). O roxo só
+   aparece quando anoitece. */
 :root {
-  --papel: #fbf8f1;
-  --tinta: #2a1a2b;
-  --vinho: #6b1e36;
-  --vinho-fundo: #4a1226;
-  --folha: #55683a;
-  --manha: #dce8ef;
-  --dourado: #f8e2ae;
-  --poente: #f3b896;
-  --lilas: #b9a5cf;
-  --noite: #141d42;
-  --madrugada: #0c1230;
-  --luz: #ffd58a;
+  --papel: #fdfaf3;
+  --creme: #f5efe4;
+  --marfim: #f0e9dd;
+  --ceu: #e8f0f4;
+  --champanhe: #ece1cd;
+  --ouro: #a98545;
+  --ouro-escuro: #7a5826;
+  --ouro-claro: #e9d3a1;
+  --tinta: #3a2a1c;
+  --cafe: #5b4129;
+  --cafe-fundo: #432e1b;
+  --noite: #1d1230;
+  --madrugada: #130b22;
+
+  /* fibras deitadas do papel texturizado do convite */
+  --papel-textura: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='420' height='420'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='0.018 0.55' numOctaves='3' seed='4' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.42 0 0 0 0 0.32 0 0 0 0 0.18 0 0 0 0.42 -0.13'/></filter><rect width='100%25' height='100%25' filter='url(%23f)'/></svg>");
+
+  /* medidas da capa e da cena, usadas pelas duas para a igreja caber na janela */
+  --rx: min(37vw, 19.7svh, 230px);
+  --ry: calc(var(--rx) * 1.22);
+  --cy: 53svh;
+  /* 36vw garante que o panorama cubra a largura; o resto deixa céu livre para os nomes */
+  --h-faixa: max(46svh, 36vw, min(46.2vw, 62svh));
+}
+
+@media (max-height: 620px) {
+  :root {
+    --rx: min(35vw, 17.6svh);
+    --cy: 50.5svh;
+  }
 }
 
 @theme inline {
   --color-papel: var(--papel);
+  --color-creme: var(--creme);
+  --color-marfim: var(--marfim);
+  --color-ceu: var(--ceu);
+  --color-champanhe: var(--champanhe);
+  --color-ouro: var(--ouro);
+  --color-ouro-escuro: var(--ouro-escuro);
+  --color-ouro-claro: var(--ouro-claro);
   --color-tinta: var(--tinta);
-  --color-vinho: var(--vinho);
-  --color-vinho-fundo: var(--vinho-fundo);
-  --color-folha: var(--folha);
-  --color-manha: var(--manha);
-  --color-dourado: var(--dourado);
-  --color-poente: var(--poente);
-  --color-lilas: var(--lilas);
+  --color-cafe: var(--cafe);
+  --color-cafe-fundo: var(--cafe-fundo);
   --color-noite: var(--noite);
   --color-madrugada: var(--madrugada);
-  --color-luz: var(--luz);
-  --font-titulo: var(--font-bodoni);
+  --font-titulo: var(--font-caslon);
+  --font-assinatura: var(--font-pinyon);
   --font-sans: var(--font-hanken);
 }
 
@@ -41,6 +63,7 @@ body {
   background: var(--papel);
   color: var(--tinta);
   font-family: var(--font-hanken), system-ui, sans-serif;
+  font-weight: 450;
   overflow-x: clip;
 }
 
@@ -52,43 +75,128 @@ label,
 }
 
 :focus-visible {
-  outline: 2px solid var(--vinho);
+  outline: 2px solid var(--ouro);
   outline-offset: 3px;
 }
 
 .titulo {
-  font-family: var(--font-bodoni), "Bodoni 72", serif;
-  font-weight: 500;
-  font-style: italic;
-  font-size: clamp(3.1rem, 15.5vw, 6.5rem);
-  line-height: 0.92;
-  letter-spacing: -0.025em;
+  font-family: var(--font-caslon), "Libre Caslon Text", serif;
+  font-size: clamp(2.6rem, 12.4vw, 4.6rem);
+  line-height: 1.04;
+  letter-spacing: -0.02em;
   text-wrap: balance;
 }
+/* o contorno da mesma cor encorpa os traços finos da caligrafia */
+.assinatura {
+  font-family: var(--font-pinyon), cursive;
+  -webkit-text-stroke: 0.012em currentColor;
+}
 
-/* Textos que surgem do desfoque quando entram na tela */
+/* palavras do título sobem de trás de uma linha invisível, uma a uma */
+.titulo-palavra {
+  display: inline-block;
+  overflow: hidden;
+  padding: 0.12em 0.06em 0.2em;
+  margin: -0.12em -0.06em -0.2em;
+  vertical-align: bottom;
+}
+.titulo-palavra > span {
+  display: inline-block;
+  transform: translateY(115%) rotate(4deg);
+  transform-origin: 0 100%;
+  transition: transform 1s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.visivel .titulo-palavra > span {
+  transform: none;
+}
+
+/* ---------- Entradas ---------- */
 .surge {
   opacity: 0;
-  filter: blur(7px);
-  transform: translateY(18px);
+  transform: translateY(26px);
   transition:
     opacity 0.9s ease,
-    filter 0.9s ease,
-    transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+    transform 1.1s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
-/* cartões com fotos e mapas: desfocar uma área grande pesa no celular */
-.surge.nitido {
-  filter: none;
+.surge.esquerda {
+  transform: translate(-46px, 18px) rotate(-2.4deg);
+}
+.surge.direita {
+  transform: translate(46px, 18px) rotate(2.4deg);
+}
+.surge.zoom {
+  transform: scale(0.82);
 }
 .surge.visivel {
   opacity: 1;
-  filter: none;
   transform: none;
+}
+
+/* imagem que desliza dentro da moldura enquanto a página rola */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .paralaxe {
+      animation: paralaxe linear both;
+      animation-timeline: view();
+    }
+    .serra-longe,
+    .serra-meio {
+      animation: serra linear both;
+      animation-timeline: view();
+    }
+    .serra-longe {
+      --sobe: 34%;
+    }
+    .serra-meio {
+      --sobe: 17%;
+    }
+  }
+}
+@keyframes paralaxe {
+  from {
+    transform: translateY(-6%) scale(1.16);
+  }
+  to {
+    transform: translateY(6%) scale(1.16);
+  }
+}
+@keyframes serra {
+  from {
+    transform: translateY(var(--sobe));
+  }
+  60%,
+  to {
+    transform: none;
+  }
+}
+
+.folha-caindo {
+  position: absolute;
+  top: -40px;
+  animation:
+    cair var(--dur) linear var(--ini) infinite,
+    balancar 4.6s ease-in-out infinite alternate;
+}
+@keyframes cair {
+  to {
+    top: 100%;
+  }
+}
+@keyframes balancar {
+  from {
+    transform: translateX(-26px) rotate(-50deg);
+  }
+  to {
+    transform: translateX(26px) rotate(70deg);
+  }
 }
 
 /* ---------- Capa do convite ---------- */
 .capa {
   display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 100;
 }
 html[data-capa="mostrar"] .capa,
 html[data-capa="abrindo"] .capa {
@@ -96,20 +204,13 @@ html[data-capa="abrindo"] .capa {
 }
 html[data-capa="mostrar"] body {
   overflow: hidden;
-}
-.capa {
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  --rx: min(37vw, 19.7svh, 230px);
-  --ry: calc(var(--rx) * 1.22);
-  --cy: 53%;
+  background: var(--marfim); /* o Safari pinta a barra do relógio com esta cor */
 }
 .capa-folha {
   position: absolute;
   inset: 0 50% 0 0;
   overflow: hidden;
-  transition: transform 1.5s cubic-bezier(0.7, 0, 0.18, 1);
+  transition: transform 1.6s cubic-bezier(0.7, 0, 0.18, 1);
   will-change: transform;
 }
 .capa-folha.direita {
@@ -119,10 +220,11 @@ html[data-capa="mostrar"] body {
   position: absolute;
   inset: 0 auto 0 0;
   width: 100vw;
-  background-color: var(--vinho);
+  background-color: var(--marfim);
   background-image:
-    radial-gradient(120% 70% at 30% 0%, rgb(255 255 255 / 0.13), transparent 60%),
-    linear-gradient(180deg, transparent 55%, rgb(30 2 14 / 0.38));
+    radial-gradient(90% 50% at 50% 6%, rgb(255 253 246 / 0.95), transparent 70%),
+    linear-gradient(180deg, transparent 60%, rgb(150 118 74 / 0.24)),
+    var(--papel-textura);
   -webkit-mask-image: radial-gradient(var(--rx) var(--ry) at 50% var(--cy), transparent 99.6%, #000 100%);
   mask-image: radial-gradient(var(--rx) var(--ry) at 50% var(--cy), transparent 99.6%, #000 100%);
 }
@@ -133,13 +235,13 @@ html[data-capa="mostrar"] body {
 .capa-vinco {
   position: absolute;
   inset: 0 50% 0 auto;
-  width: 14px;
-  background: linear-gradient(90deg, transparent, rgb(20 0 8 / 0.42));
+  width: 12px;
+  background: linear-gradient(90deg, transparent, rgb(92 66 34 / 0.26));
 }
 .direita .capa-vinco {
   inset: 0 auto 0 50%;
-  width: 10px;
-  background: linear-gradient(90deg, rgb(255 230 235 / 0.22), transparent 60%);
+  width: 8px;
+  background: linear-gradient(90deg, rgb(255 255 255 / 0.85), transparent 60%);
 }
 .capa.aberta .capa-folha {
   transform: translateX(-104%);
@@ -151,25 +253,35 @@ html[data-capa="mostrar"] body {
   opacity: 0;
   transition: opacity 0.25s;
 }
+/* dourado em relevo sobre papel claro */
 .relevo {
-  color: #f0cfae;
-  text-shadow:
-    0 -1px 0 rgb(30 0 12 / 0.7),
-    0 1px 0 rgb(255 240 225 / 0.35);
+  filter: drop-shadow(0 1px 0 rgb(255 255 255 / 0.95)) drop-shadow(0 -0.6px 0 rgb(80 54 20 / 0.55));
+}
+/* no escuro, um reflexo atravessa de tempos em tempos */
+.reluz {
+  color: var(--ouro-claro);
+  animation: reluz 5s ease-in-out infinite;
+}
+@keyframes reluz {
+  50% {
+    color: #fff3d2;
+  }
 }
 .chamada {
   animation: chamada 2.6s ease-in-out infinite;
 }
 @keyframes chamada {
-  50% {
-    opacity: 0.45;
+  0% {
+    box-shadow: 0 0 0 0 rgb(169 133 69 / 0.5);
+  }
+  60%,
+  100% {
+    box-shadow: 0 0 0 12px rgb(169 133 69 / 0);
   }
 }
 
 /* ---------- Cena do dia ---------- */
 .cena {
-  /* 36vw garante que o panorama cubra a largura; o resto deixa céu livre para os nomes */
-  --h-faixa: max(46svh, 36vw, min(46.2vw, 62svh));
   touch-action: pan-y;
 }
 .cena-camada {
@@ -177,41 +289,217 @@ html[data-capa="mostrar"] body {
   inset: 0;
 }
 .cena-dia {
-  background: linear-gradient(180deg, #8fb6d6 0%, #bcd6e6 38%, #f0ebdc 68%);
+  background: linear-gradient(180deg, #a9c9de 0%, #d3e3ec 36%, #f7f1e6 66%);
 }
 .cena-poente {
-  background: linear-gradient(180deg, #7480b4 0%, #c08db0 26%, #f2a588 46%, #fbd59a 64%);
+  background: linear-gradient(180deg, #7a7199 0%, #b698a9 24%, #e2bda2 44%, #f5ddb4 62%);
 }
 .cena-noite {
-  background: linear-gradient(180deg, #0c1438 0%, #1b2860 40%, #42508e 68%);
+  background: linear-gradient(180deg, #130b22 0%, #261a45 40%, #4a3b72 68%);
 }
+
+/* Com a capa fechada a igreja recua para caber inteira na janela oval; ao abrir, a cena avança.
+   A origem é o pé da igreja no panorama (17% da largura, 58% da altura). */
+.cena-zoom {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: var(--h-faixa);
+  transform-origin: 17% 58.3%;
+  transition: transform 1.3s cubic-bezier(0.2, 0.75, 0.2, 1);
+}
+.cena-zoom::after {
+  content: "";
+  position: absolute;
+  inset: 99% 0 -60%;
+  background: #6f6c3b;
+}
+.cena-astro {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 20;
+  transition: transform 1.3s cubic-bezier(0.2, 0.75, 0.2, 1);
+}
+html[data-capa="mostrar"] .cena-zoom {
+  transform: translate(
+      calc(50vw - 0.4976 * var(--h-faixa)),
+      calc(var(--cy) - 100svh + 0.62 * var(--rx) + 0.417 * var(--h-faixa))
+    )
+    scale(0.66);
+}
+html[data-capa="mostrar"] .cena-astro {
+  transform: translate(14vw, -13svh);
+}
+@media (min-width: 1024px) {
+  html[data-capa="mostrar"] .cena-zoom {
+    transform: translate(
+        calc(50vw - 0.4976 * var(--h-faixa)),
+        calc(var(--cy) - 100svh + 0.62 * var(--rx) + 0.417 * var(--h-faixa))
+      )
+      scale(0.55);
+  }
+  html[data-capa="mostrar"] .cena-astro {
+    transform: translate(28vw, 2svh);
+  }
+}
+
+.nuvens-vento {
+  animation: vento 46s ease-in-out infinite alternate;
+}
+@keyframes vento {
+  to {
+    transform: translateX(-9%);
+  }
+}
+
 .estrelas {
   background-image:
     radial-gradient(1.4px 1.4px at 22px 34px, #fff, transparent),
-    radial-gradient(1px 1px at 96px 88px, #dfe6ff, transparent),
+    radial-gradient(1px 1px at 96px 88px, #e9dfff, transparent),
     radial-gradient(1.2px 1.2px at 151px 26px, #fff, transparent),
     radial-gradient(0.9px 0.9px at 60px 142px, #fff, transparent),
     radial-gradient(1.1px 1.1px at 188px 120px, #ffeecb, transparent);
   background-size: 211px 173px;
+}
+.estrelas.piscam {
+  animation: piscar 5s ease-in-out infinite alternate;
+}
+@keyframes piscar {
+  from {
+    opacity: 0.35;
+  }
+}
+.cena .estrelas {
   -webkit-mask-image: linear-gradient(#000 30%, transparent 58%);
   mask-image: linear-gradient(#000 30%, transparent 58%);
 }
+.cadente {
+  position: absolute;
+  width: 110px;
+  height: 1.5px;
+  border-radius: 9px;
+  background: linear-gradient(90deg, transparent, #fff3d2);
+  opacity: 0;
+  rotate: 28deg;
+  animation: cadente 9s ease-in var(--ini, 0s) infinite;
+}
+@keyframes cadente {
+  0% {
+    opacity: 0;
+    transform: translateX(-120px);
+  }
+  2% {
+    opacity: 1;
+  }
+  9%,
+  100% {
+    opacity: 0;
+    transform: translateX(340px);
+  }
+}
+
 .papel-grao::after {
   content: "";
   position: absolute;
   inset: 0;
   pointer-events: none;
-  opacity: 0.5;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.3 0 0 0 0 0.2 0 0 0 0 0.2 0 0 0 0.16 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  opacity: 0.4;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.3 0 0 0 0 0.2 0 0 0 0 0.3 0 0 0 0.16 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
 }
-.hero-texto {
-  transition:
-    opacity 1.1s ease 0.6s,
-    filter 1.1s ease 0.6s;
+
+/* nomes escritos da esquerda para a direita quando a capa se abre */
+.escreve {
+  -webkit-mask-image: linear-gradient(90deg, #000 46%, transparent 54%);
+  mask-image: linear-gradient(90deg, #000 46%, transparent 54%);
+  -webkit-mask-size: 220% 100%;
+  mask-size: 220% 100%;
+  -webkit-mask-position: 0 0;
+  mask-position: 0 0;
+  animation: escrever 1.5s cubic-bezier(0.45, 0.1, 0.4, 1) var(--ini, 0s) backwards;
 }
-html[data-capa="mostrar"] .hero-texto {
+.aparece {
+  animation: aparecer 1s ease var(--ini, 0s) backwards;
+}
+html[data-capa="mostrar"] :is(.escreve, .aparece) {
+  animation: none;
   opacity: 0;
-  filter: blur(6px);
+}
+@keyframes escrever {
+  from {
+    -webkit-mask-position: 100% 0;
+    mask-position: 100% 0;
+  }
+}
+@keyframes aparecer {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+/* ---------- Fio dourado ---------- */
+.fio-folha {
+  transform: scale(0);
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.9s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.fio-folha.brotou {
+  transform: scale(1);
+}
+/* ---------- Envelope ---------- */
+.envelope {
+  --bolso: 10.5rem;
+}
+.env-grupo {
+  position: relative;
+  isolation: isolate;
+  perspective: 1100px;
+  transform: translateY(-58%);
+  transition: transform 1.15s cubic-bezier(0.45, 0, 0.15, 1) 0.4s;
+}
+.env-fundo {
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--bolso);
+  border-radius: 0 0 1rem 1rem;
+  background: linear-gradient(180deg, #a98f63, #8c7146);
+}
+.env-aba {
+  position: absolute;
+  inset: auto 0 var(--bolso);
+  height: 0;
+  z-index: 3;
+  transform-origin: top;
+  transition:
+    transform 0.6s cubic-bezier(0.5, 0, 0.3, 1),
+    z-index 0s 0.32s;
+}
+.env-recorte {
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+  border-radius: 0 0 1rem 1rem;
+}
+.env-carta {
+  transform: translateY(calc(100% - var(--bolso) + 0.8rem));
+  transition: transform 1.15s cubic-bezier(0.3, 0, 0.12, 1) 0.45s;
+}
+.env-bolso {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 2;
+  width: 100%;
+  height: var(--bolso);
+}
+.envelope.aberto .env-grupo,
+.envelope.aberto .env-carta {
+  transform: none;
+}
+.envelope.aberto .env-aba {
+  transform: rotateX(180deg);
+  z-index: 0;
 }
 
 /* ---------- Carrossel ---------- */
@@ -230,37 +518,6 @@ html[data-capa="mostrar"] .hero-texto {
   flex: none;
 }
 
-/* ---------- RSVP: varal de luzes ---------- */
-.lampada {
-  fill: #5a628f;
-  transition:
-    fill 0.6s ease,
-    filter 0.6s ease;
-}
-.lampada.acesa {
-  fill: var(--luz);
-  filter: drop-shadow(0 0 5px rgb(255 190 90 / 0.95));
-}
-
-.campo {
-  width: 100%;
-  border: 0;
-  border-bottom: 1px solid rgb(255 236 200 / 0.45);
-  background: transparent;
-  padding: 0.6rem 0;
-  font-size: 1.0625rem; /* 17px: abaixo de 16px o iPhone dá zoom ao focar */
-  color: var(--papel);
-  outline: none;
-  transition: border-color 0.2s;
-}
-.campo::placeholder {
-  color: rgb(251 248 241 / 0.6);
-}
-.campo:focus {
-  border-color: var(--luz);
-  box-shadow: 0 1px 0 var(--luz);
-}
-
 /* ---------- Folha do Pix ---------- */
 dialog.folha-pix {
   margin: auto auto 0;
@@ -276,7 +533,7 @@ dialog.folha-pix[open] {
   animation: subir 0.38s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 dialog.folha-pix::backdrop {
-  background: rgb(12 18 48 / 0.6);
+  background: rgb(15 8 28 / 0.68);
 }
 @keyframes subir {
   from {
@@ -304,19 +561,43 @@ dialog.folha-pix::backdrop {
   }
 }
 
+/* brilhos do "Obrigado!" */
+.brilho {
+  position: absolute;
+  left: 50%;
+  top: 34%;
+  animation: brilho 2.4s cubic-bezier(0.1, 0.7, 0.3, 1) both;
+}
+@keyframes brilho {
+  from {
+    transform: scale(0.2);
+    opacity: 1;
+  }
+  to {
+    transform: translate(var(--x), var(--y)) scale(1) rotate(200deg);
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  .surge {
-    opacity: 1;
-    filter: none;
-    transform: none;
-    transition: none;
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
   }
-  .nota-balanca,
-  .chamada,
-  dialog.folha-pix[open] {
-    animation: none;
+  .surge,
+  .titulo-palavra > span {
+    opacity: 1;
+    transform: none !important;
+  }
+  .folha-caindo,
+  .cadente,
+  .brilho {
+    display: none;
   }
 }

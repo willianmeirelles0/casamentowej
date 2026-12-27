@@ -1,260 +1,308 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
-import VaralDeLuzes from "@/components/VaralDeLuzes";
-import type { Guest } from "@/app/api/guests/route";
+import { useEffect, useId, useRef, useState, type CSSProperties, type FormEvent, type KeyboardEvent } from "react";
+import { CONTACT, COUPLE_LABEL, WEDDING_DAY_LABEL, whatsappLink } from "@/lib/wedding";
 
-type Status = "idle" | "submitting" | "success" | "error";
+type Resultado = { matched: string; key: string; members: string[] };
+type Grupo = { key: string; members: string[]; responder: string };
 
+const ROTULO = "block text-[0.9rem] font-semibold uppercase tracking-[0.16em] text-tinta";
+const LINK = "min-h-11 text-[0.95rem] font-medium text-ouro-escuro underline underline-offset-4 hover:text-cafe";
+const CAMPO = "mt-2 w-full rounded-xl border border-ouro/70 bg-white px-3.5 text-[1.0625rem] text-tinta outline-none placeholder:text-[0.92rem] placeholder:text-tinta/70 focus:border-cafe focus:ring-1 focus:ring-cafe";
+const OPCOES = [
+  { valor: true, rotulo: "Vou" },
+  { valor: false, rotulo: "Não vou" },
+];
+
+/** Confirmação presa à lista de convidados: a pessoa acha o próprio nome e responde pelo grupo todo. */
 export default function RsvpForm() {
-  const [attending, setAttending] = useState<"sim" | "nao">("sim");
-  const [status, setStatus] = useState<Status>("idle");
-  const [errorMessage, setErrorMessage] = useState("");
+  const id = useId();
+  const listaId = `${id}-sugestoes`;
+  const [busca, setBusca] = useState("");
+  const [resultados, setResultados] = useState<Resultado[]>([]);
+  const [buscando, setBuscando] = useState(false);
+  const [buscou, setBuscou] = useState(false);
+  const [erroBusca, setErroBusca] = useState<string | null>(null);
+  const [ativo, setAtivo] = useState(-1);
+  const [grupo, setGrupo] = useState<Grupo | null>(null);
+  const [respostas, setRespostas] = useState<Record<string, boolean | undefined>>({});
+  const [mensagem, setMensagem] = useState("");
+  const [enviando, setEnviando] = useState(false);
+  const [erro, setErro] = useState<string | null>(null);
+  const [confirmados, setConfirmados] = useState<number | null>(null);
+  const campoNome = useRef<HTMLInputElement>(null);
+  const agradecimento = useRef<HTMLDivElement>(null);
 
-  const [guests, setGuests] = useState<Guest[]>([]);
-  const [fullNameInput, setFullNameInput] = useState("");
-  const [matchedGuest, setMatchedGuest] = useState<Guest | null>(null);
-  const [selectedCompanions, setSelectedCompanions] = useState<string[]>([]);
-  const [showSuggestions, setShowSuggestions] = useState(false);
-  const [restricao, setRestricao] = useState("");
-  const [respondeu, setRespondeu] = useState(false);
-  const secao = useRef<HTMLElement>(null);
+  // espera a pessoa parar de digitar e cancela a busca anterior
+  useEffect(() => {
+    if (grupo || busca.trim().length < 3) return;
+    const controle = new AbortController();
+    const espera = setTimeout(async () => {
+      setBuscando(true);
+      try {
+        const res = await fetch(`/api/guests?q=${encodeURIComponent(busca.trim())}`, { signal: controle.signal });
+        const dados = await res.json();
+        if (!res.ok) throw new Error(dados.error);
+        setResultados(dados.results ?? []);
+        setErroBusca(null);
+      } catch (e) {
+        if (controle.signal.aborted) return;
+        setResultados([]);
+        setErroBusca((e instanceof Error && e.message) || "Lista de convidados indisponível no momento.");
+      }
+      setBuscando(false);
+      setBuscou(true);
+      setAtivo(-1);
+    }, 280);
+    return () => {
+      clearTimeout(espera);
+      controle.abort();
+    };
+  }, [busca, grupo]);
 
   // o formulário é bem mais alto que o agradecimento: sem isto a tela pararia no rodapé
   useEffect(() => {
-    if (status === "success") secao.current?.scrollIntoView({ block: "start" });
-  }, [status]);
+    if (confirmados !== null) agradecimento.current?.scrollIntoView({ block: "center" });
+  }, [confirmados]);
 
-  useEffect(() => {
-    fetch("/api/guests")
-      .then((res) => (res.ok ? res.json() : { guests: [] }))
-      .then((data) => setGuests(data.guests ?? []))
-      .catch(() => setGuests([]));
-  }, []);
+  const mostrarLista = !grupo && resultados.length > 0;
+  const naoAchou = !grupo && buscou && !buscando && !erroBusca && !resultados.length && busca.trim().length >= 3;
 
-  const suggestions =
-    fullNameInput.trim().length > 0 && !matchedGuest
-      ? guests
-          .filter((g) => g.name.toLowerCase().includes(fullNameInput.trim().toLowerCase()))
-          .slice(0, 6)
-      : [];
-
-  function handleNameChange(value: string) {
-    setFullNameInput(value);
-    setShowSuggestions(true);
-    if (matchedGuest && value !== matchedGuest.name) {
-      setMatchedGuest(null);
-      setSelectedCompanions([]);
+  function aoDigitar(v: string) {
+    setBusca(v);
+    setBuscou(false);
+    setBuscando(false);
+    if (v.trim().length < 3) {
+      setResultados([]);
+      setErroBusca(null);
     }
   }
 
-  function handleSelectGuest(guest: Guest) {
-    setFullNameInput(guest.name);
-    setMatchedGuest(guest);
-    setSelectedCompanions([]);
-    setShowSuggestions(false);
+  function escolher(r: Resultado) {
+    setGrupo({ key: r.key, members: r.members, responder: r.matched });
+    setRespostas({});
+    setResultados([]);
+    setBusca(r.matched);
+    setErro(null);
   }
 
-  function toggleCompanion(companion: string) {
-    setSelectedCompanions((prev) =>
-      prev.includes(companion) ? prev.filter((c) => c !== companion) : [...prev, companion]
-    );
+  function trocarNome() {
+    setGrupo(null);
+    setBusca("");
+    setBuscou(false);
+    setRespostas({});
+    setErro(null);
+    requestAnimationFrame(() => campoNome.current?.focus());
   }
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setStatus("submitting");
-    setErrorMessage("");
+  function aoTeclar(e: KeyboardEvent) {
+    if (!mostrarLista) return;
+    if (e.key === "ArrowDown") setAtivo((a) => Math.min(resultados.length - 1, a + 1));
+    else if (e.key === "ArrowUp") setAtivo((a) => Math.max(0, a - 1));
+    else if (e.key === "Enter" && ativo >= 0) escolher(resultados[ativo]);
+    else if (e.key === "Escape") setResultados([]);
+    else return;
+    e.preventDefault();
+  }
 
-    const form = event.currentTarget;
-    const formData = new FormData(form);
-
-    const payload = {
-      fullName: fullNameInput.trim(),
-      attending,
-      guestCount: attending === "sim" ? selectedCompanions.length : 0,
-      guestNames: attending === "sim" ? selectedCompanions.join(", ") : "",
-      dietaryRestriction:
-        attending === "sim" ? String(formData.get("dietaryRestriction") ?? "") : "",
-      message: String(formData.get("message") ?? ""),
-    };
-
+  async function enviar(e: FormEvent) {
+    e.preventDefault();
+    if (!grupo || enviando) return;
+    const faltando = grupo.members.filter((m) => respostas[m] === undefined);
+    if (faltando.length) {
+      setErro(`Falta responder para: ${faltando.join(", ")}.`);
+      return;
+    }
+    setEnviando(true);
+    setErro(null);
     try {
       const res = await fetch("/api/rsvp", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+        body: JSON.stringify({
+          groupKey: grupo.key,
+          responder: grupo.responder,
+          attendance: grupo.members.map((m) => ({ name: m, attending: respostas[m] })),
+          message: mensagem,
+        }),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? "Erro ao enviar confirmação.");
-
-      setStatus("success");
-      form.reset();
-      setAttending("sim");
-      setFullNameInput("");
-      setMatchedGuest(null);
-      setSelectedCompanions([]);
-      setRestricao("");
-    } catch (err) {
-      setStatus("error");
-      setErrorMessage(err instanceof Error ? err.message : "Erro ao enviar confirmação.");
+      const dados = await res.json();
+      if (!res.ok) throw new Error(dados.error);
+      setConfirmados(dados.confirmed ?? 0);
+    } catch (e) {
+      setErro((e instanceof Error && e.message) || "Não foi possível enviar.");
     }
+    setEnviando(false);
   }
 
-  // cada passo respondido acende mais um trecho do varal
-  const passos = [fullNameInput.trim().length > 2, respondeu, attending === "nao" ? respondeu : restricao.trim().length > 0];
-  const acesas = status === "success" ? 1 : 0.16 + (passos.filter(Boolean).length / passos.length) * 0.84;
+  if (confirmados !== null) {
+    return (
+      <div ref={agradecimento} className="relative py-6 text-center" role="status">
+        {confirmados > 0 &&
+          Array.from({ length: 16 }, (_, i) => (
+            <svg
+              key={i}
+              viewBox="-10 -10 20 20"
+              className="brilho h-5 w-5"
+              style={{ "--x": `${Math.cos(i * 0.785 + 0.3) * (90 + (i % 3) * 34)}px`, "--y": `${Math.sin(i * 0.785 + 0.3) * (70 + (i % 4) * 22)}px`, animationDelay: `${(i % 4) * 70}ms` } as CSSProperties}
+              aria-hidden="true"
+            >
+              <path d="M0-10Q1.3-1.3 10 0 1.3 1.3 0 10-1.3 1.3-10 0-1.3-1.3 0-10Z" fill="#c9a55c" />
+            </svg>
+          ))}
+        <p className="assinatura text-[4.2rem] leading-none text-ouro-escuro">Obrigado!</p>
+        <p className="mx-auto mt-5 max-w-sm text-[1.0625rem] leading-relaxed">
+          {confirmados > 0
+            ? `Presença confirmada! Mal podemos esperar para celebrar com você no ${WEDDING_DAY_LABEL}.`
+            : "Que pena que não vai dar! Obrigado por nos avisar, você estará no nosso coração."}
+        </p>
+      </div>
+    );
+  }
 
   return (
-    <section ref={secao} id="confirmar-presenca" className="scroll-mt-14 bg-noite px-4 pb-24 pt-14 text-papel">
-      <div className="mx-auto max-w-xl overflow-hidden rounded-[2rem] border border-luz/35 bg-[#1b2654]">
-        <VaralDeLuzes acesas={acesas} />
-        {status === "success" ? (
-          <div role="status" className="px-6 pb-16 pt-6 text-center">
-            <p className="titulo text-luz">Obrigado!</p>
-            <p className="mx-auto mt-5 max-w-sm text-lg leading-relaxed">
-              Recebemos sua confirmação! Mal podemos esperar para celebrar com você.
-            </p>
-          </div>
-        ) : (
-          <div className="px-6 pb-8 pt-4 sm:px-10">
-            <h2 className="font-titulo text-[clamp(2.5rem,11.5vw,3.8rem)] font-medium italic leading-[0.94] tracking-[-0.025em] text-luz">
-              Confirmação de presença
-            </h2>
-            <p className="mt-5 text-[1.0625rem] leading-relaxed">
-              Contamos com você para celebrar esse dia. Por favor, confirme até a data combinada.
-            </p>
+    <form onSubmit={enviar} noValidate className="flex flex-col gap-6 text-left">
+      <div className="relative">
+        <label htmlFor={`${id}-nome`} className={ROTULO}>
+          Seu nome completo
+        </label>
+        <div className="relative">
+          <input
+            ref={campoNome}
+            id={`${id}-nome`}
+            type="text"
+            role="combobox"
+            aria-expanded={mostrarLista}
+            aria-controls={listaId}
+            aria-autocomplete="list"
+            aria-activedescendant={mostrarLista && ativo >= 0 ? `${listaId}-${ativo}` : undefined}
+            autoComplete="off"
+            autoCapitalize="words"
+            spellCheck={false}
+            readOnly={!!grupo}
+            value={busca}
+            onChange={(e) => aoDigitar(e.target.value)}
+            onKeyDown={aoTeclar}
+            placeholder="Digite seu nome como está no convite"
+            className={`${CAMPO} min-h-[3.25rem] text-ellipsis read-only:bg-champanhe/50`}
+          />
+          {mostrarLista && (
+            <ul id={listaId} role="listbox" aria-label="Convidados encontrados" className="absolute inset-x-0 top-full z-10 mt-1 overflow-hidden rounded-xl border border-ouro bg-papel shadow-[0_22px_44px_-14px_rgb(58_42_28/0.55)]">
+              {resultados.map((r, i) => (
+                <li
+                  key={`${r.key}-${r.matched}`}
+                  id={`${listaId}-${i}`}
+                  role="option"
+                  aria-selected={i === ativo}
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => escolher(r)}
+                  className={`cursor-pointer px-4 py-3 ${i === ativo ? "bg-champanhe" : "hover:bg-champanhe/60"}`}
+                >
+                  <span className="block text-[1.0625rem] font-medium">{r.matched}</span>
+                  {r.members.length > 1 && <span className="block text-sm">com {r.members.filter((m) => m !== r.matched).join(", ")}</span>}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+        {grupo && (
+          <button type="button" onClick={trocarNome} className={LINK}>
+            Não é você? Trocar nome
+          </button>
+        )}
 
-            <form onSubmit={handleSubmit} className="mt-8 flex flex-col gap-8">
-              <div className="relative">
-                <label htmlFor="fullName" className="text-base font-medium">
-                  Nome completo*
-                </label>
-                <input
-                  id="fullName"
-                  name="fullName"
-                  type="text"
-                  required
-                  autoComplete="off"
-                  autoCapitalize="words"
-                  value={fullNameInput}
-                  onChange={(e) => handleNameChange(e.target.value)}
-                  onFocus={() => setShowSuggestions(true)}
-                  onBlur={() => setTimeout(() => setShowSuggestions(false), 150)}
-                  className="campo"
-                />
-                {showSuggestions && suggestions.length > 0 && (
-                  <ul className="absolute inset-x-0 top-full z-10 mt-1 overflow-hidden rounded-2xl bg-papel text-tinta shadow-xl">
-                    {suggestions.map((guest) => (
-                      <li key={guest.name}>
-                        <button
-                          type="button"
-                          onMouseDown={(e) => e.preventDefault()}
-                          onClick={() => handleSelectGuest(guest)}
-                          className="min-h-12 w-full px-4 text-left text-base hover:bg-dourado"
-                        >
-                          {guest.name}
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
+        <div aria-live="polite" className="text-[0.95rem] leading-relaxed">
+          {buscando && <p className="mt-2">Procurando…</p>}
+          {erroBusca && <p className="mt-2 font-medium text-red-800">{erroBusca}</p>}
+          {naoAchou && (
+            <p className="mt-2">
+              Não encontramos esse nome. Confira a grafia ou fale com{" "}
+              {CONTACT ? (
+                <>
+                  a {CONTACT.name} pelo{" "}
+                  <a
+                    href={whatsappLink(CONTACT.whatsapp, `Oi, ${CONTACT.name}! Não encontrei meu nome na confirmação de presença do casamento de ${COUPLE_LABEL}.`)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-medium text-ouro-escuro underline underline-offset-4"
+                  >
+                    WhatsApp
+                  </a>
+                </>
+              ) : (
+                "os noivos"
+              )}
+              .
+            </p>
+          )}
+        </div>
+      </div>
 
-              <fieldset>
-                <legend className="text-base font-medium">Vai comparecer?*</legend>
-                <div className="mt-3 grid grid-cols-2 gap-3">
-                  {(["sim", "nao"] as const).map((option) => (
+      {grupo && (
+        <>
+          <fieldset className="flex flex-col gap-3">
+            <legend className={`${ROTULO} mb-3`}>{grupo.members.length > 1 ? "Quem vai comparecer?" : "Você vai comparecer?"}</legend>
+            {grupo.members.map((m) => (
+              <div key={m} className="flex flex-col gap-2.5 rounded-xl border border-ouro/50 bg-white px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+                <span className="text-[1.0625rem] font-medium">{m}</span>
+                <div className="flex gap-2" role="radiogroup" aria-label={`Presença de ${m}`}>
+                  {OPCOES.map(({ valor, rotulo }) => (
                     <label
-                      key={option}
-                      onClick={() => setRespondeu(true)}
-                      className={`grid min-h-14 cursor-pointer place-items-center rounded-2xl border px-3 text-center text-base transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-luz ${
-                        attending === option ? "border-luz bg-luz font-medium text-noite" : "border-papel/45"
+                      key={rotulo}
+                      className={`flex min-h-11 flex-1 cursor-pointer items-center justify-center rounded-full border px-5 text-base font-medium transition-colors duration-300 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-cafe sm:flex-none ${
+                        respostas[m] === valor ? "border-cafe bg-cafe text-papel" : "border-ouro/70 hover:border-cafe"
                       }`}
                     >
                       <input
                         type="radio"
-                        name="attending"
-                        value={option}
-                        checked={attending === option}
-                        onChange={() => setAttending(option)}
+                        name={`${id}-${m}`}
                         className="sr-only"
+                        checked={respostas[m] === valor}
+                        onChange={() => {
+                          setRespostas((r) => ({ ...r, [m]: valor }));
+                          setErro(null);
+                        }}
                       />
-                      {option === "sim" ? "Sim, estarei lá" : "Não poderei ir"}
+                      {rotulo}
                     </label>
                   ))}
                 </div>
-              </fieldset>
-
-              {attending === "sim" && (
-                <>
-                  <fieldset>
-                    <legend className="text-base font-medium">Acompanhantes</legend>
-                    {matchedGuest && matchedGuest.companions.length > 0 ? (
-                      <div className="mt-3 flex flex-col gap-2">
-                        {matchedGuest.companions.map((companion) => (
-                          <label key={companion} className="flex min-h-14 cursor-pointer items-center gap-3 rounded-2xl border border-papel/45 px-4 text-base">
-                            <input
-                              type="checkbox"
-                              checked={selectedCompanions.includes(companion)}
-                              onChange={() => toggleCompanion(companion)}
-                              className="h-5 w-5 accent-luz"
-                            />
-                            {companion}
-                          </label>
-                        ))}
-                      </div>
-                    ) : (
-                      <p className="mt-2 text-base leading-relaxed text-papel/80">
-                        {matchedGuest
-                          ? "Nenhum acompanhante cadastrado para esse nome."
-                          : "Selecione seu nome acima para ver os acompanhantes disponíveis."}
-                      </p>
-                    )}
-                  </fieldset>
-
-                  <div>
-                    <label htmlFor="dietaryRestriction" className="text-base font-medium">
-                      Restrição alimentar*
-                    </label>
-                    <input
-                      id="dietaryRestriction"
-                      name="dietaryRestriction"
-                      type="text"
-                      required
-                      value={restricao}
-                      onChange={(e) => setRestricao(e.target.value)}
-                      placeholder="Se não houver, digite &quot;Nenhuma&quot;"
-                      className="campo"
-                    />
-                  </div>
-                </>
-              )}
-
-              <div>
-                <label htmlFor="message" className="text-base font-medium">
-                  Mensagem para os noivos (opcional)
-                </label>
-                <textarea id="message" name="message" rows={3} className="campo resize-none" />
               </div>
-
-              {status === "error" && (
-                <p role="alert" className="text-base text-[#ffb4a8]">
-                  {errorMessage}
-                </p>
-              )}
-
+            ))}
+            {grupo.members.length > 1 && (
               <button
-                type="submit"
-                disabled={status === "submitting"}
-                className="min-h-14 rounded-full bg-luz px-6 text-lg font-semibold text-noite transition-colors hover:bg-dourado disabled:opacity-60"
+                type="button"
+                onClick={() => {
+                  setRespostas(Object.fromEntries(grupo.members.map((m) => [m, true])));
+                  setErro(null);
+                }}
+                className={`${LINK} self-start`}
               >
-                {status === "submitting" ? "Enviando..." : "Confirmar presença"}
+                Marcar todos como “vou”
               </button>
-            </form>
+            )}
+          </fieldset>
+
+          <div>
+            <label htmlFor={`${id}-msg`} className={ROTULO}>
+              Mensagem para os noivos <span className="font-normal normal-case tracking-normal">(opcional)</span>
+            </label>
+            <textarea id={`${id}-msg`} rows={4} maxLength={1000} value={mensagem} onChange={(e) => setMensagem(e.target.value)} className={`${CAMPO} py-3`} />
           </div>
-        )}
-      </div>
-    </section>
+        </>
+      )}
+
+      {erro && (
+        <p role="alert" className="text-[0.95rem] font-medium text-red-800">
+          {erro}
+        </p>
+      )}
+
+      {grupo && (
+        <button type="submit" disabled={enviando} className="min-h-14 rounded-full bg-cafe px-6 text-[0.95rem] font-semibold uppercase tracking-[0.18em] text-papel transition-colors hover:bg-cafe-fundo disabled:opacity-60">
+          {enviando ? "Enviando…" : "Confirmar resposta"}
+        </button>
+      )}
+    </form>
   );
 }

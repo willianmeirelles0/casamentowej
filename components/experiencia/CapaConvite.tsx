@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { RamoParreira } from "@/components/icons/Parreira";
 import { useAudioExperiencia } from "@/components/experiencia/AudioContext";
+import Monograma from "@/components/icons/Monograma";
 import { CHAVE_CONVITE } from "@/lib/capa";
 import { COUPLE, WEDDING_DATE_ISO } from "@/lib/wedding";
 
@@ -21,37 +21,22 @@ function Folha({ lado }: { lado: "esquerda" | "direita" }) {
   return (
     <div className={`capa-folha ${lado}`}>
       <div className="capa-papel papel-grao h-full text-center">
-        <div className="absolute inset-x-0 top-[max(3.2rem,10svh)]">
-          <p className="relevo font-titulo text-[clamp(2.4rem,min(12.5vw,8svh),5rem)] italic leading-[0.95] tracking-[-0.02em]">
-            {NOIVA}
-            <br />
-            &amp; {NOIVO}
+        <div className="capa-vinco" />
+        <Monograma folha className="relevo absolute left-1/2 top-[6.5svh] h-[min(18.5svh,11rem)] -translate-x-1/2" reforco={5} />
+        <div className="absolute inset-x-0 top-[calc(var(--cy)+var(--ry)+3.4svh)] text-ouro-escuro">
+          <p className="font-titulo text-[clamp(1.05rem,min(5.2vw,2.8svh),1.6rem)] uppercase leading-none tracking-[0.2em]">
+            {NOIVA} <span className="italic">&amp;</span> {NOIVO}
+          </p>
+          <p className="mt-[1.5svh] flex items-center justify-center gap-4 font-titulo text-[clamp(1rem,min(4.6vw,2.4svh),1.35rem)] leading-none tracking-[0.16em] before:h-px before:w-12 before:bg-ouro after:h-px after:w-12 after:bg-ouro">
+            24.04.27
           </p>
         </div>
-        <RamoParreira
-          className="absolute bottom-[max(1rem,3svh)] left-1/2 w-56 -translate-x-1/2 drop-shadow-[0_1px_0_rgb(255_205_216/0.3)]"
-          folha="#5a162c"
-          uva="#551329"
-        />
-        <div className="capa-vinco" />
       </div>
       <svg className="absolute inset-y-0 h-full w-screen" style={lado === "esquerda" ? { left: 0 } : { right: 0 }}>
-        <ellipse
-          cx="50%"
-          cy="53%"
-          style={{ rx: "calc(var(--rx) + 9px)", ry: "calc(var(--ry) + 9px)" }}
-          fill="none"
-          stroke="rgb(255 214 222 / 0.32)"
-          strokeWidth="1.5"
-        />
-        <ellipse
-          cx="50%"
-          cy="53%"
-          style={{ rx: "calc(var(--rx) + 1px)", ry: "calc(var(--ry) + 1px)" }}
-          fill="none"
-          stroke="rgb(30 0 10 / 0.5)"
-          strokeWidth="4"
-        />
+        <g fill="none" stroke="#a98545">
+          <ellipse cx="50%" style={{ cy: "var(--cy)", rx: "calc(var(--rx) + 10px)", ry: "calc(var(--ry) + 10px)" }} strokeOpacity=".55" strokeWidth="1" />
+          <ellipse cx="50%" style={{ cy: "var(--cy)", rx: "calc(var(--rx) + 1px)", ry: "calc(var(--ry) + 1px)" }} strokeWidth="2.5" />
+        </g>
       </svg>
     </div>
   );
@@ -79,7 +64,7 @@ export default function CapaConvite() {
     setTimeout(() => {
       document.documentElement.dataset.capa = "aberta";
       document.getElementById("topo")?.focus({ preventScroll: true });
-    }, 1500);
+    }, 1600);
   };
 
   return (
@@ -93,11 +78,10 @@ export default function CapaConvite() {
         type="button"
         onClick={abrir}
         aria-label={`${NOIVA} e ${NOIVO}, ${DATA}. Toque para abrir o convite`}
-        className="absolute inset-0 w-full text-papel outline-none"
+        className="absolute inset-0 w-full text-cafe outline-none"
       >
-        <span className="capa-some absolute inset-x-0 bottom-[max(5.3rem,13.5svh)] block text-[0.95rem]">{DATA}</span>
-        <span className="capa-some chamada absolute inset-x-0 bottom-[max(3.5rem,9.5svh)] block text-[1.05rem] font-medium">
-          Toque para abrir
+        <span className="capa-some absolute inset-x-0 bottom-[max(0.9rem,4.4svh)] flex justify-center">
+          <span className="chamada rounded-full bg-cafe px-7 py-[max(0.4rem,1.3svh)] text-base font-semibold text-papel">Toque para abrir</span>
         </span>
       </button>
     </div>

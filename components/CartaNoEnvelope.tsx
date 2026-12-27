@@ -1,33 +1,37 @@
 "use client";
 
-import { useRef, type ReactNode } from "react";
-import { useAvancoScroll } from "@/lib/movimento";
+import type { ReactNode } from "react";
+import { Lacre } from "@/components/icons/Monograma";
+import { useEntrou } from "@/components/Surge";
 
-/** Carta que sai do envelope conforme a página rola. O espaço da carta já fica reservado, então
- *  nada na página muda de lugar. */
+/** Envelope que se abre sozinho assim que aparece: a aba gira, a carta sobe inteira e o texto
+ *  termina acima do bolso. O espaço final já fica reservado, então nada na página muda de lugar. */
 export default function CartaNoEnvelope({ children }: { children: ReactNode }) {
-  const caixa = useRef<HTMLDivElement>(null);
-  const carta = useRef<HTMLDivElement>(null);
-
-  useAvancoScroll(
-    caixa,
-    (v) => {
-      if (carta.current) carta.current.style.transform = `translate3d(0,${(1 - v) * 62}%,0)`;
-    },
-    0.8,
-    0.75,
-  );
+  const [ref, entrou] = useEntrou("0px 0px -16% 0px");
 
   return (
-    <div ref={caixa} className="relative mx-auto w-full max-w-sm overflow-hidden px-3 pt-2">
-      <div className="absolute inset-x-0 bottom-0 h-48 rounded-b-2xl bg-[#8d3a52]" />
-      <div ref={carta} className="relative mx-3 bg-papel px-6 pb-40 pt-9 text-center shadow-[0_-6px_24px_rgb(74_18_38/0.22)]">
-        {children}
+    <div className={`envelope mx-auto w-full max-w-[23rem] ${entrou ? "aberto" : ""}`}>
+      <div className="env-grupo">
+        <div className="env-fundo" />
+        <div className="env-aba" aria-hidden="true">
+          <svg viewBox="0 0 368 150" className="block w-full drop-shadow-[0_4px_5px_rgb(15_8_28/0.35)]">
+            <path d="M0 0H368L200 122q-16 12-32 0Z" fill="#efe6d5" />
+            <path d="M14 5H354L196 117q-12 9-24 0Z" fill="none" stroke="#a98545" strokeOpacity=".6" />
+          </svg>
+          <Lacre className="absolute! left-1/2 top-[4.6rem] h-[5.4rem] w-[5.4rem] -translate-x-1/2 [backface-visibility:hidden]" />
+        </div>
+        <div className="env-recorte">
+          <div className="env-carta mx-3 rounded-t-lg bg-papel px-5 pb-[10.2rem] pt-9 text-center">{children}</div>
+        </div>
+        <div ref={ref} className="env-bolso" aria-hidden="true">
+          <svg viewBox="0 0 368 168" preserveAspectRatio="none" className="h-full w-full drop-shadow-[0_-3px_5px_rgb(15_8_28/0.25)]">
+            <path d="M0 0 170 92v76H16a16 16 0 0 1-16-16Z" fill="#e3d7c0" />
+            <path d="M368 0 198 92v76h154a16 16 0 0 0 16-16Z" fill="#ddd0b7" />
+            <path d="M2 160 164 72q20-11 40 0l162 88q-4 8-14 8H16q-10 0-14-8Z" fill="#efe6d5" />
+            <path d="M2 160 164 72q20-11 40 0l162 88" fill="none" stroke="#a98545" strokeOpacity=".55" />
+          </svg>
+        </div>
       </div>
-      <svg viewBox="0 0 384 192" preserveAspectRatio="none" className="absolute inset-x-0 bottom-0 h-48 w-full drop-shadow-[0_-3px_5px_rgb(74_18_38/0.28)]" aria-hidden="true">
-        <path d="M0 0 192 112 384 0V176a16 16 0 0 1-16 16H16a16 16 0 0 1-16-16Z" fill="#a34c65" />
-        <path d="M0 186 170 88q22-14 44 0l170 98" fill="none" stroke="#7d2c45" strokeWidth="1.5" />
-      </svg>
     </div>
   );
 }

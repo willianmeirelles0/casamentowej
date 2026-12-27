@@ -24,23 +24,23 @@ export default function Raspadinha({ src, alt, className = "" }: RaspadinhaProps
       const ctx = c.getContext("2d")!;
       ctx.scale(dpr, dpr);
       const g = ctx.createLinearGradient(0, 0, l, a);
-      g.addColorStop(0, "#6b7d4b");
-      g.addColorStop(0.5, "#8a9a63");
-      g.addColorStop(1, "#55683a");
+      g.addColorStop(0, "#b8955a");
+      g.addColorStop(0.5, "#ecd8a8");
+      g.addColorStop(1, "#a17a35");
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, l, a);
       // riscos finos, como a tinta metálica de uma raspadinha
-      ctx.strokeStyle = "rgb(255 255 255 / 0.1)";
+      ctx.strokeStyle = "rgb(255 255 255 / 0.2)";
       for (let x = -a; x < l; x += 7) {
         ctx.beginPath();
         ctx.moveTo(x, a);
         ctx.lineTo(x + a, 0);
         ctx.stroke();
       }
-      ctx.fillStyle = "#fbf8f1";
+      ctx.fillStyle = "#432e1b";
       ctx.textAlign = "center";
-      const fonte = getComputedStyle(document.documentElement).getPropertyValue("--font-bodoni");
-      ctx.font = `italic 500 ${Math.round(l * 0.115)}px ${fonte || "serif"}`;
+      const fonte = getComputedStyle(document.documentElement).getPropertyValue("--font-caslon");
+      ctx.font = `${Math.round(l * 0.105)}px ${fonte || "serif"}`;
       ctx.fillText("Raspe para", l / 2, a / 2 - 2);
       ctx.fillText("revelar", l / 2, a / 2 + l * 0.115);
     };

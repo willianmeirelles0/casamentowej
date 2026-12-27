@@ -2,11 +2,10 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
-type SurgeProps = { children: ReactNode; className?: string; atraso?: number; desfoque?: boolean };
-
-export default function Surge({ children, className = "", atraso = 0, desfoque = true }: SurgeProps) {
+/** Fica verdadeiro na primeira vez que o elemento entra na tela. */
+export function useEntrou(margem = "0px 0px -12% 0px") {
   const ref = useRef<HTMLDivElement>(null);
-  const [visivel, setVisivel] = useState(false);
+  const [entrou, setEntrou] = useState(false);
 
   useEffect(() => {
     const el = ref.current;
@@ -15,19 +14,45 @@ export default function Surge({ children, className = "", atraso = 0, desfoque =
       ([e]) => {
         // boundingClientRect.top < 0: saltos por âncora passam direto pela seção
         if (e.isIntersecting || e.boundingClientRect.top < 0) {
-          setVisivel(true);
+          setEntrou(true);
           observador.disconnect();
         }
       },
-      { rootMargin: "0px 0px -12% 0px" },
+      { rootMargin: margem },
     );
     observador.observe(el);
     return () => observador.disconnect();
-  }, []);
+  }, [margem]);
 
+  return [ref, entrou] as const;
+}
+
+type SurgeProps = { children: ReactNode; className?: string; atraso?: number; de?: "baixo" | "esquerda" | "direita" | "zoom" };
+
+export default function Surge({ children, className = "", atraso = 0, de = "baixo" }: SurgeProps) {
+  const [ref, entrou] = useEntrou();
   return (
-    <div ref={ref} className={`surge ${desfoque ? "" : "nitido"} ${visivel ? "visivel" : ""} ${className}`} style={{ transitionDelay: `${atraso}ms` }}>
+    <div ref={ref} className={`surge ${de} ${entrou ? "visivel" : ""} ${className}`} style={{ transitionDelay: `${atraso}ms` }}>
       {children}
+    </div>
+  );
+}
+
+/** Título de seção: as palavras sobem uma a uma. */
+export function Titulo({ children, className = "" }: { children: string; className?: string }) {
+  const [ref, entrou] = useEntrou();
+  return (
+    <div ref={ref} className={entrou ? "visivel" : ""}>
+      <h2 className={`titulo ${className}`}>
+        {children.split(" ").map((palavra, i) => (
+          <span key={i}>
+            {i > 0 && " "}
+            <span className="titulo-palavra">
+              <span style={{ transitionDelay: `${i * 130}ms` }}>{palavra}</span>
+            </span>
+          </span>
+        ))}
+      </h2>
     </div>
   );
 }
