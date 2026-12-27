@@ -8,7 +8,7 @@ type Grupo = { key: string; members: string[]; responder: string };
 
 const ROTULO = "block text-[0.9rem] font-semibold uppercase tracking-[0.16em] text-tinta";
 const LINK = "min-h-11 text-[0.95rem] font-medium text-ouro-escuro underline underline-offset-4 hover:text-cafe";
-const CAMPO = "mt-2 w-full rounded-xl border border-ouro/70 bg-white px-3.5 text-[1.0625rem] text-tinta outline-none placeholder:text-[0.92rem] placeholder:text-tinta/70 focus:border-cafe focus:ring-1 focus:ring-cafe";
+const CAMPO = "mt-2 w-full scroll-mt-32 rounded-xl border border-ouro/70 bg-white px-3.5 text-[1.0625rem] text-tinta outline-none placeholder:text-[0.92rem] placeholder:text-tinta/70 focus:border-cafe focus:ring-1 focus:ring-cafe";
 const OPCOES = [
   { valor: true, rotulo: "Vou" },
   { valor: false, rotulo: "Não vou" },
@@ -26,11 +26,13 @@ export default function RsvpForm() {
   const [ativo, setAtivo] = useState(-1);
   const [grupo, setGrupo] = useState<Grupo | null>(null);
   const [respostas, setRespostas] = useState<Record<string, boolean | undefined>>({});
+  const [restricao, setRestricao] = useState("");
   const [mensagem, setMensagem] = useState("");
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const [confirmados, setConfirmados] = useState<number | null>(null);
   const campoNome = useRef<HTMLInputElement>(null);
+  const campoRestricao = useRef<HTMLInputElement>(null);
   const agradecimento = useRef<HTMLDivElement>(null);
 
   // espera a pessoa parar de digitar e cancela a busca anterior
@@ -65,6 +67,7 @@ export default function RsvpForm() {
     if (confirmados !== null) agradecimento.current?.scrollIntoView({ block: "center" });
   }, [confirmados]);
 
+  const alguemVai = !!grupo && grupo.members.some((m) => respostas[m]);
   const mostrarLista = !grupo && resultados.length > 0;
   const naoAchou = !grupo && buscou && !buscando && !erroBusca && !resultados.length && busca.trim().length >= 3;
 
@@ -91,6 +94,7 @@ export default function RsvpForm() {
     setBusca("");
     setBuscou(false);
     setRespostas({});
+    setRestricao("");
     setErro(null);
     requestAnimationFrame(() => campoNome.current?.focus());
   }
@@ -113,6 +117,11 @@ export default function RsvpForm() {
       setErro(`Falta responder para: ${faltando.join(", ")}.`);
       return;
     }
+    if (alguemVai && !restricao.trim()) {
+      setErro("Preencha a restrição alimentar.");
+      campoRestricao.current?.focus();
+      return;
+    }
     setEnviando(true);
     setErro(null);
     try {
@@ -123,6 +132,7 @@ export default function RsvpForm() {
           groupKey: grupo.key,
           responder: grupo.responder,
           attendance: grupo.members.map((m) => ({ name: m, attending: respostas[m] })),
+          dietaryRestriction: alguemVai ? restricao : "",
           message: mensagem,
         }),
       });
@@ -282,6 +292,34 @@ export default function RsvpForm() {
               </button>
             )}
           </fieldset>
+
+          {alguemVai && (
+            <div>
+              <label htmlFor={`${id}-restricao`} className={ROTULO}>
+                Restrição alimentar*
+              </label>
+              <input
+                ref={campoRestricao}
+                id={`${id}-restricao`}
+                type="text"
+                required
+                maxLength={500}
+                value={restricao}
+                onChange={(e) => {
+                  setRestricao(e.target.value);
+                  setErro(null);
+                }}
+                aria-describedby={grupo.members.length > 1 ? `${id}-restricao-dica` : undefined}
+                placeholder="Se não houver, digite &quot;Nenhuma&quot;"
+                className={`${CAMPO} min-h-[3.25rem]`}
+              />
+              {grupo.members.length > 1 && (
+                <p id={`${id}-restricao-dica`} className="mt-2 text-[0.95rem] leading-relaxed">
+                  Se houver, escreva também o nome da pessoa.
+                </p>
+              )}
+            </div>
+          )}
 
           <div>
             <label htmlFor={`${id}-msg`} className={ROTULO}>

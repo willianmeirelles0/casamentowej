@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { grupoPorChave, modoDemo, normalizar, type GuestGroup } from "@/lib/guests";
 import { agoraBrasilia, appendRow, sheetsConfigurado, textoSeguro } from "@/lib/sheets";
 
-type Body = { groupKey?: unknown; responder?: unknown; attendance?: unknown; message?: unknown };
+type Body = { groupKey?: unknown; responder?: unknown; attendance?: unknown; dietaryRestriction?: unknown; message?: unknown };
 
 const erro = (error: string, status: number) => NextResponse.json({ error }, { status });
 
@@ -47,6 +47,8 @@ export async function POST(request: NextRequest) {
 
   const vao = grupo.members.filter((m) => respostas.get(m));
   const naoVao = grupo.members.filter((m) => !respostas.get(m));
+  const restricao = typeof body.dietaryRestriction === "string" ? textoSeguro(body.dietaryRestriction) : "";
+  if (vao.length && !restricao) return erro("Preencha a restrição alimentar.", 400);
   const acompanhantes = vao.filter((m) => m !== quemRespondeu);
   const linha = [
     agoraBrasilia(),
@@ -54,7 +56,7 @@ export async function POST(request: NextRequest) {
     respostas.get(quemRespondeu) ? "Sim" : "Não",
     acompanhantes.length,
     acompanhantes.join(", "),
-    "",
+    vao.length ? restricao : "Não comparecerá",
     typeof body.message === "string" ? textoSeguro(body.message) : "",
     vao.join(", ") || "Ninguém",
     naoVao.join(", ") || "Nenhum",

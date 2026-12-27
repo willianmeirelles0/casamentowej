@@ -69,8 +69,8 @@ GOOGLE_SHEETS_SHEET_ID=
 
 Cada confirmação de presença vira uma linha na aba `RSVP`. As colunas A a G são as mesmas que a
 versão 1 já usava (data/hora, quem respondeu, Sim/Não, quantidade de acompanhantes que vão, nomes
-deles, restrição alimentar, mensagem); a versão 2 não pergunta restrição alimentar e deixa essa
-coluna vazia. Depois vêm H (quem vai), I (quem não vai) e J (total confirmados). Quem responde de
+deles, restrição alimentar, mensagem). A restrição alimentar é uma resposta só por convite, obrigatória
+quando alguém vai. Depois vêm H (quem vai), I (quem não vai) e J (total confirmados). Quem responde de
 novo gera outra linha: vale a mais recente. Cada clique em "Já presenteei" tenta gravar uma linha
 extra na aba `Presentes` (data/hora, nome do presente, valor); essa gravação é apenas um reforço, a
 marcação do presente como "dado" já funciona via `localStorage` mesmo se o Sheets falhar.
