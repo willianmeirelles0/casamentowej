@@ -8,12 +8,12 @@ import { FUNDO_PRESENTES } from "@/lib/anoitecer";
 import { GIFTS } from "@/lib/gifts";
 import { getServerSnapshot, getSnapshot, markGiftGiven, subscribe } from "@/lib/givenGiftsStore";
 
-/** No computador (duas colunas), cartões com foto ou destaque ocupam a linha toda, e também quem
- *  ficaria sozinho logo antes de um deles. */
+/** No computador (duas colunas), quais cartões ocupam a linha toda: os marcados e quem ficaria
+ *  sozinho logo antes de um deles. */
 const LARGOS = (() => {
   let coluna = 0;
   return GIFTS.map((g, i) => {
-    const larga = (x?: (typeof GIFTS)[number]) => !x || Boolean(x.featured || x.image);
+    const larga = (x?: (typeof GIFTS)[number]) => !x || Boolean(x.featured || x.wide);
     if (larga(g) || (coluna === 0 && larga(GIFTS[i + 1]))) {
       coluna = 0;
       return true;
@@ -48,7 +48,7 @@ export default function GiftList() {
           {GIFTS.map((gift, i) => (
             <div key={gift.id} data-fio={i % 2 ? "esq-meio" : "dir-meio"} className={LARGOS[i] ? "md:col-span-2" : ""}>
               <Surge de={i % 2 ? "esquerda" : "direita"} className="h-full">
-                <GiftCard gift={gift} given={givenIds.includes(gift.id)} onMarkGiven={markGiftGiven} />
+                <GiftCard gift={gift} largo={LARGOS[i]} given={givenIds.includes(gift.id)} onMarkGiven={markGiftGiven} />
               </Surge>
             </div>
           ))}

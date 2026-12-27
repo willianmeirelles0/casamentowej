@@ -131,7 +131,7 @@ Para trocar uma imagem, substitua o arquivo mantendo nome e formato. Medidas rec
 | O grande dia, Cerimônia | `public/images/cerimonia-altar.jpg` | 1000 x 1200 (5:6), altar no centro |
 | O grande dia, Festa | `public/images/grande-dia.jpg` (metade direita) | ideal: arte própria de 1000 x 1200 (5:6) |
 | Local | `public/images/igreja-sao-bento.jpg` e `casa-da-serra.jpg` | 1600 x 1000 (16:10) |
-| Presente com foto | `public/images/` (ver `lib/gifts.ts`) | 1000 x 544 |
+| Foto de presente | `public/images/gifts/` (campo `image` em `lib/gifts.ts`) | 1200 x 653, assunto no centro |
 | Prévia do WhatsApp | `app/opengraph-image.jpg` | 1200 x 630, menos de 300 KB |
 
 - **Panorama**: igreja à esquerda (centro perto de 17% da largura) e Casa da Serra à direita

@@ -2,78 +2,119 @@ export type Gift = {
   id: string;
   txid: string;
   name: string;
-  description: string;
+  /** Um item por parágrafo. */
+  description: string[];
   /** null = sem valor fixo; o convidado escolhe quanto enviar no app do banco. */
   price: number | null;
+  /** Foto do topo do cartão, 1200 x 653 (ou qualquer medida na mesma proporção). */
   image?: string;
+  /** No computador, ocupa a linha toda com a foto ao lado do texto. */
+  wide?: boolean;
   /** Destaca o card ocupando a largura toda do grid (para o presente de valor livre). */
   featured?: boolean;
 };
 
 export const GIFTS: Gift[] = [
   {
-    id: "lua-de-mel",
+    id: "operacao-lua-de-mel",
     txid: "LUADEMEL",
-    name: "Sociedade Vitalícia da Lua de Mel",
-    description: "Torne se sócio oficial da viagem dos noivos.",
-    price: 1000,
+    name: "Operação Lua de Mel: Rumo ao Vaticano",
+    description: [
+      "Ajude a realizar o sonho dos noivos de viajar até a Itália, receber a bênção do Papa e aproveitar a primeira viagem internacional do casal.",
+      "Dependendo da generosidade dos convidados, a Jéssica já pretende estender o roteiro até a Alemanha. (Inclusive, já iniciou sua preparação linguística e sabe falar Alles Gute).",
+      "Mas fiquem tranquilos: o Willian já está desenvolvendo um aplicativo de tradução para evitar que os dois passem fome ou peguem o trem errado.",
+    ],
+    price: 1500,
     image: "/images/gifts/lua-de-mel.jpg",
+    wide: true,
   },
   {
-    id: "sindicato-maridos",
-    txid: "SINDMARIDOS",
-    name: "Contribuição para o Sindicato dos Maridos",
-    description: "Todo marido precisa de representação.",
-    price: 50,
+    id: "terapia-do-noivo",
+    txid: "TERAPIANOIVO",
+    name: "Terapia do Noivo",
+    description: [
+      "Vale um dia inteiro de pescaria, sem horário para voltar, sem ligações e com autorização prévia da esposa. Sujeito à revogação sem aviso prévio e sem direito a reembolso.",
+    ],
+    price: 180,
   },
   {
-    id: "wifi-da-paz",
-    txid: "WIFIDAPAZ",
-    name: "Assinatura Anual do Wi-Fi da Paz",
-    description: "Pra nunca faltar internet nas noites de série.",
+    id: "esposa-trofeu",
+    txid: "ESPOSATROFEU",
+    name: "Projeto Esposa Troféu",
+    description: [
+      "Ajude o Willian a comprar mais um equipamento de filmagem ou assinar mais uma ferramenta de inteligência artificial, na esperança de que a Jéssica precise trabalhar apenas meio turno. Afinal, com os seis filhos que o Willian pretende ter, alguém precisará administrar a segunda empresa da família: a creche particular dos Meirelles.",
+    ],
+    price: 850,
+  },
+  {
+    id: "fundo-automotivo",
+    txid: "FUNDOAUTOMOTIVO",
+    name: "Fundo Automotivo do Noivo Incompreendido",
+    description: [
+      "Contribua para a aquisição daquele carro que o Willian pesquisa há meses e que, segundo ele, é uma oportunidade imperdível. Segundo a Jéssica, é apenas mais uma das 38 abas abertas no navegador. Aceitamos contribuições, pois a aprovação da esposa ainda está em análise.",
+    ],
+    price: 1000,
+  },
+  {
+    id: "coberta-da-razao-v2",
+    txid: "COBERTARAZAO",
+    name: "A Coberta da Razão",
+    description: [
+      "Para garantir que a noiva esteja sempre coberta de razão. Literalmente. Ao adquirir este presente, você declara publicamente que a Jéssica está certa, independentemente do assunto, e renuncia a qualquer possibilidade de recurso por parte do Willian.",
+    ],
     price: 80,
   },
   {
-    id: "coberta-da-razao",
-    txid: "COBERTARAZAO",
-    name: "A Coberta da Razão",
-    description: "A noiva estará sempre coberta de razão. Literalmente.",
+    id: "cappuccino",
+    txid: "CAPPUCCINO",
+    name: "Cappuccino com Preço de Almoço",
+    description: [
+      "Patrocine uma visita a mais uma cafeteria superfaturada, onde a decoração é impecável, o café é pequeno e o Willian precisa fingir que valeu cada centavo. Afinal, segundo a Jéssica, não estamos pagando pelo café, mas pela experiência.",
+    ],
     price: 150,
   },
   {
-    id: "cafe-cama-vitalicio",
-    txid: "CAFECAMA",
-    name: "Café da Manhã na Cama Vitalício",
-    description: "Pra nunca faltar motivo de ficar mais um pouquinho deitados juntos.",
-    price: 200,
+    id: "operacao-sereia",
+    txid: "OPERACAOSEREIA",
+    name: "Operação Sereia: A Última Missão de Solteira",
+    description: [
+      "Contribua para a despedida de solteira da Jéssica na praia. O pacote inclui bronzeado, skincare, looks, centenas de fotos e despesas que, por questões de segurança financeira, não serão divulgadas ao noivo.",
+    ],
+    price: 500,
   },
   {
-    id: "jantar-quarta-love",
+    id: "projeto-fitness",
+    txid: "PROJETOFITNESS",
+    name: "Projeto Fitness: Na Saúde, na Doença e no Burpee",
+    description: [
+      "Ajude os noivos a continuarem pagando mensalmente para sofrer voluntariamente, correr na rua, levantar peso e descobrir músculos que nem sabiam que existiam. Tudo isso para depois justificarem que merecem comer um hambúrguer.",
+    ],
+    price: 250,
+  },
+  {
+    id: "quarta-love-premium",
     txid: "QUARTALOVE",
-    name: "Jantar de Quarta-love",
-    description: "Pra manter viva a tradição de vocês dois.",
-    price: 280,
+    name: "Quarta Love (Assinatura Premium)",
+    description: [
+      "Garanta a continuidade dos encontros românticos de quarta-feira, com jantar, sobremesa e proibição expressa de falar sobre clientes, campanhas, reuniões e boletos. Caso algum dos noivos mencione trabalho, deverá pagar a próxima Quarta Love.",
+    ],
+    price: 300,
   },
   {
-    id: "cota-sonho-aventura",
-    txid: "SONHOAVENTURA",
-    name: "Cota do Sonho e da Aventura",
-    description: "Reforço de coragem pra quem vive de frio na barriga.",
-    price: 450,
-  },
-  {
-    id: "harmonia-conjugal",
-    txid: "HARMONIACONJ",
-    name: "Investimento em Harmonia Conjugal",
-    description: "Porque até casamento tem plano de negócio.",
-    price: 700,
+    id: "fabrica-de-cpfs",
+    txid: "FABRICACPFS",
+    name: "Fábrica de CPFs: 2 sócios e 6 herdeiros",
+    description: [
+      "Patrocine o projeto de expansão familiar de um casal que achou uma excelente ideia casar, morar junto, trabalhar junto e compartilhar o mesmo CNPJ, tudo isso com o sonho de construir uma grande família. A meta do Willian é gerar 6 novos CPFs, enquanto a Jéssica ainda está analisando a viabilidade operacional do projeto.",
+      "A previsão é de crescimento familiar, aumento das despesas e redução significativa das horas de sono.",
+    ],
+    price: 400,
   },
   {
     id: "pix-da-intuicao",
     txid: "PIXINTUICAO",
     name: "Pix da Intuição",
-    description:
-      "Envie o que o seu coração mandar. Não se preocupe com o valor, o importante é que seja com amor.",
+    description: ["Envie o que o seu coração mandar. Não se preocupe com o valor, o importante é que seja com amor."],
     price: null,
     featured: true,
   },
