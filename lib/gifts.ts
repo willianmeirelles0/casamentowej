@@ -43,7 +43,7 @@ export const GIFTS: Gift[] = [
     txid: "ESPOSATROFEU",
     name: "Projeto Esposa Troféu",
     description: [
-      "Ajude o Willian a comprar mais um equipamento de filmagem ou assinar mais uma ferramenta de inteligência artificial, na esperança de que a Jéssica precise trabalhar apenas meio turno. Afinal, com os seis filhos que o Willian pretende ter, alguém precisará administrar a segunda empresa da família: a creche particular dos Meirelles.",
+      "Ajude o Willian a comprar mais um equipamento de filmagem ou assinar mais uma ferramenta de inteligência artificial, na esperança de que a Jéssica precise trabalhar apenas meio turno. Afinal, com os cinco filhos que o Willian pretende ter, alguém precisará administrar a segunda empresa da família: a creche particular dos Meirelles.",
     ],
     price: 850,
     image: "/images/gifts/esposa-trofeu.jpg",
@@ -106,9 +106,9 @@ export const GIFTS: Gift[] = [
   {
     id: "fabrica-de-cpfs",
     txid: "FABRICACPFS",
-    name: "Fábrica de CPFs: 2 sócios e 6 herdeiros",
+    name: "Fábrica de CPFs: 2 sócios e 5 herdeiros",
     description: [
-      "Patrocine o projeto de expansão familiar de um casal que achou uma excelente ideia casar, morar junto, trabalhar junto e compartilhar o mesmo CNPJ, tudo isso com o sonho de construir uma grande família. A meta do Willian é gerar 6 novos CPFs, enquanto a Jéssica ainda está analisando a viabilidade operacional do projeto.",
+      "Patrocine o projeto de expansão familiar de um casal que achou uma excelente ideia casar, morar junto, trabalhar junto e compartilhar o mesmo CNPJ, tudo isso com o sonho de construir uma grande família. A meta do Willian é gerar 5 novos CPFs, enquanto a Jéssica ainda está analisando a viabilidade operacional do projeto.",
       "A previsão é de crescimento familiar, aumento das despesas e redução significativa das horas de sono.",
     ],
     price: 400,
