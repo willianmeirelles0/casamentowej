@@ -159,6 +159,9 @@ Para a versão 2, crie um **segundo projeto** importando o mesmo repositório e,
 Settings → Environments → Production, troque a branch de produção para `v2`. Copie as mesmas
 variáveis de ambiente do primeiro projeto.
 
+Se aparecer "No deployments found for v2", o projeto novo ainda não publicou essa branch: envie
+qualquer commit para a `v2` e, quando a publicação terminar, salve de novo.
+
 1. Suba o projeto para um repositório Git e importe na [Vercel](https://vercel.com/new).
 2. Configure as variáveis de ambiente listadas acima em Project Settings → Environment
    Variables (Production e Preview).
