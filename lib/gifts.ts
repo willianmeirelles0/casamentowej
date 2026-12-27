@@ -76,6 +76,7 @@ export const GIFTS: Gift[] = [
       "Patrocine uma visita a mais uma cafeteria superfaturada, onde a decoração é impecável, o café é pequeno e o Willian precisa fingir que valeu cada centavo. Afinal, segundo a Jéssica, não estamos pagando pelo café, mas pela experiência.",
     ],
     price: 150,
+    image: "/images/gifts/cappuccino.jpg",
   },
   {
     id: "operacao-sereia",
