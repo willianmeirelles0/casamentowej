@@ -3,9 +3,8 @@ import FolhasCaindo from "@/components/FolhasCaindo";
 import Surge, { Titulo } from "@/components/Surge";
 import { CEREMONY } from "@/lib/wedding";
 
-type MedalhaoProps = { src: string; alt: string; sizes: string; posicao?: string };
-
-function Medalhao({ src, alt, sizes, posicao = "50% 50%" }: MedalhaoProps) {
+/** Imagem 5:6 com o assunto no centro. */
+function Medalhao({ src, alt }: { src: string; alt: string }) {
   return (
     <div data-fio="ponto" className="mx-auto w-fit rounded-[50%] border border-ouro bg-papel p-2 shadow-[0_18px_34px_-14px_rgb(58_42_28/0.45)]">
       <div className="relative aspect-[5/6] w-[62vw] max-w-[18rem] overflow-hidden rounded-[50%]">
@@ -13,9 +12,8 @@ function Medalhao({ src, alt, sizes, posicao = "50% 50%" }: MedalhaoProps) {
           src={src}
           alt={alt}
           fill
-          sizes={sizes}
+          sizes="(max-width: 640px) 75vw, 340px"
           className="paralaxe object-cover"
-          style={{ objectPosition: posicao }}
         />
       </div>
     </div>
@@ -33,7 +31,7 @@ export default function BigDay() {
 
         <div className="mt-10 text-center">
           <Surge de="esquerda">
-            <Medalhao src="/images/cerimonia-aquarela.jpg" alt="Interior da Igreja São Bento, com o lustre, os vitrais e o altar ao fundo" sizes="(max-width: 640px) 75vw, 340px" />
+            <Medalhao src="/images/cerimonia-aquarela.jpg" alt="Interior da Igreja São Bento, com o lustre, os vitrais e o altar ao fundo" />
           </Surge>
           <Surge className="mx-auto w-fit">
             <div data-fio="dir">
@@ -54,7 +52,7 @@ export default function BigDay() {
           <span data-fio="ponto" className="mb-8 ml-[88%] block h-10 w-px" />
 
           <Surge de="direita">
-            <Medalhao src="/images/grande-dia.jpg" alt="Mesa preparada para a recepção" sizes="(max-width: 640px) 180vw, 800px" posicao="86% 50%" />
+            <Medalhao src="/images/festa-aquarela.jpg" alt="Mesa preparada para a recepção, sob o lustre" />
           </Surge>
           <Surge className="mx-auto w-fit">
             <div data-fio="esq">
