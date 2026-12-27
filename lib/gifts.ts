@@ -66,7 +66,7 @@ export const GIFTS: Gift[] = [
       "Para garantir que a noiva esteja sempre coberta de razão. Literalmente. Ao adquirir este presente, você declara publicamente que a Jéssica está certa, independentemente do assunto, e renuncia a qualquer possibilidade de recurso por parte do Willian.",
     ],
     price: 80,
-    image: "/images/gifts/coberta-da-razao.jpg",
+    image: "/images/gifts/a-coberta-da-razao.jpg",
   },
   {
     id: "cappuccino",
