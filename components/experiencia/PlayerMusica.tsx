@@ -13,7 +13,7 @@ export default function PlayerMusica() {
       onClick={alternarMusica}
       aria-label={tocando ? "Pausar música" : "Tocar música"}
       aria-pressed={tocando}
-      className="fixed z-50 grid h-12 w-12 place-items-center rounded-full bg-sage/90 text-cream shadow-[0_8px_24px_-8px_rgba(74,51,31,0.5)] ring-1 ring-gold-light/60 transition-transform hover:scale-105"
+      className="fixed z-50 grid h-12 w-12 place-items-center rounded-full bg-papel/90 text-vinho shadow-[0_6px_18px_-6px_rgb(12_18_48/0.6)]"
       style={{
         bottom: "max(16px, env(safe-area-inset-bottom))",
         left: "max(16px, env(safe-area-inset-left))",

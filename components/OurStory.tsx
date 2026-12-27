@@ -1,58 +1,47 @@
-import BranchDivider from "@/components/icons/BranchDivider";
-import FramedImage from "@/components/FramedImage";
 import PhotoCarousel from "@/components/PhotoCarousel";
-import Reveal from "@/components/Reveal";
+import Raspadinha from "@/components/Raspadinha";
+import Surge from "@/components/Surge";
 import YouTubeEmbed from "@/components/YouTubeEmbed";
 import { COUPLE_GALLERY } from "@/lib/gallery";
 
 const PROPOSAL_VIDEO_ID = "zSEhNpHGfhI";
+const LEGENDA = "mt-3 text-center font-titulo text-xl italic text-vinho";
 
 export default function OurStory() {
   return (
-    <section id="historia" className="mx-auto max-w-6xl px-5 py-24 sm:px-8">
-      <Reveal className="flex flex-col items-center text-center">
-        <p className="font-script text-3xl text-gold">Nossa história</p>
-        <BranchDivider className="mt-3" />
-      </Reveal>
+    <section id="historia" className="scroll-mt-14 overflow-hidden bg-gradient-to-b from-manha via-papel to-dourado pb-20 pt-14">
+      <div className="mx-auto max-w-5xl px-6 lg:grid lg:grid-cols-2 lg:items-center lg:gap-16">
+        <div>
+          <Surge>
+            <h2 className="titulo text-vinho">Nossa história</h2>
+          </Surge>
+          <Surge atraso={120}>
+            <p className="mt-7 max-w-prose text-[1.0625rem] leading-relaxed">
+              Jéssica e Willian se conheceram através do trabalho, os dois do marketing, e o que
+              começou como parceria profissional virou amizade sólida por seis meses antes de
+              qualquer coisa acontecer. Foi só questão de tempo até a amizade virar certeza: em 24
+              de julho de 2025, Willian pediu Jéssica em namoro. Menos de um ano depois, em 12 de
+              junho de 2026, veio o pedido de casamento.
+            </p>
+          </Surge>
+        </div>
 
-      <div className="mt-14 grid gap-12 lg:grid-cols-[1.1fr_1fr] lg:items-center">
-        <Reveal className="order-2 flex flex-col gap-4 sm:flex-row lg:order-1">
-          <figure className="flex flex-col gap-2 sm:w-2/3">
-            <PhotoCarousel
-              images={COUPLE_GALLERY}
-              alt="Jéssica e Willian"
-              className="flex-1 sm:aspect-auto"
-            />
-            <figcaption className="text-center font-script text-lg text-gold">
-              Jéssica &amp; Willian
-            </figcaption>
-          </figure>
-
-          <div className="flex flex-col gap-4 sm:w-1/3">
-            <figure className="flex flex-col gap-2">
-              <FramedImage src="/images/pedido-de-namoro.jpg" alt="O pedido de namoro" />
-              <figcaption className="text-center font-script text-lg text-gold">
-                O pedido de namoro
-              </figcaption>
-            </figure>
-            <figure className="flex flex-col gap-2">
-              <YouTubeEmbed videoId={PROPOSAL_VIDEO_ID} title="O pedido de casamento" />
-              <figcaption className="text-center font-script text-lg text-gold">
-                O pedido de casamento
-              </figcaption>
-            </figure>
+        <figure className="mx-auto mt-12 w-[68vw] max-w-[20rem] lg:mt-0">
+          <div className="rounded-[10rem_10rem_1.8rem_1.8rem] bg-papel p-3 shadow-[0_18px_30px_-12px_rgb(74_18_38/0.4)]">
+            <Raspadinha src="/images/pedido-de-namoro.jpg" alt="O pedido de namoro" />
           </div>
-        </Reveal>
+          <figcaption className={LEGENDA}>O pedido de namoro</figcaption>
+        </figure>
+      </div>
 
-        <Reveal delayMs={120} className="order-1 space-y-5 font-sans text-base leading-relaxed text-brown-dark sm:text-lg lg:order-2">
-          <p>
-            Jéssica e Willian se conheceram através do trabalho, os dois do marketing, e o que
-            começou como parceria profissional virou amizade sólida por seis meses antes de
-            qualquer coisa acontecer. Foi só questão de tempo até a amizade virar certeza: em 24
-            de julho de 2025, Willian pediu Jéssica em namoro. Menos de um ano depois, em 12 de
-            junho de 2026, veio o pedido de casamento.
-          </p>
-          <p>
+      <figure className="mt-16">
+        <PhotoCarousel images={COUPLE_GALLERY} alt="Jéssica e Willian" />
+        <figcaption className={LEGENDA}>Jéssica &amp; Willian</figcaption>
+      </figure>
+
+      <div className="mx-auto mt-16 max-w-5xl px-6 lg:grid lg:grid-cols-2 lg:items-center lg:gap-16">
+        <Surge>
+          <p className="max-w-prose text-[1.0625rem] leading-relaxed">
             Hoje são parceiros de verdade, dentro e fora de casa. Servem juntos à Igreja
             Católica, mantêm viva a tradição da &quot;quarta-love&quot; e nunca dispensam um bom
             motivo para sair pra comer. Como empresários, vivem com o coração acelerado entre
@@ -60,7 +49,11 @@ export default function OurStory() {
             coragem que agora se preparam para o próximo grande passo: construir uma família
             juntos.
           </p>
-        </Reveal>
+        </Surge>
+        <figure className="mx-auto mt-12 w-[68vw] max-w-[19rem] lg:mt-0">
+          <YouTubeEmbed videoId={PROPOSAL_VIDEO_ID} title="O pedido de casamento" className="rounded-3xl shadow-[0_18px_30px_-12px_rgb(74_18_38/0.45)]" />
+          <figcaption className={LEGENDA}>O pedido de casamento</figcaption>
+        </figure>
       </div>
     </section>
   );

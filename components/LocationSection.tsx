@@ -1,14 +1,8 @@
-import BranchDivider from "@/components/icons/BranchDivider";
-import { MapPinIcon } from "@/components/icons/EventIcons";
-import FramedImage from "@/components/FramedImage";
-import Reveal from "@/components/Reveal";
+import Image from "next/image";
+import Surge from "@/components/Surge";
 import { CEREMONY, RECEPTION } from "@/lib/wedding";
 
-function mapEmbedSrc(query: string) {
-  return `https://www.google.com/maps?q=${encodeURIComponent(query)}&output=embed`;
-}
-
-type VenueCardProps = {
+type LocalProps = {
   title: string;
   venueName: string;
   address: string;
@@ -17,68 +11,68 @@ type VenueCardProps = {
   photo: string;
 };
 
-function VenueCard({ title, venueName, address, reference, mapQuery, photo }: VenueCardProps) {
+function CartaoLocal({ title, venueName, address, reference, mapQuery, photo }: LocalProps) {
+  const busca = encodeURIComponent(mapQuery);
   return (
-    <div className="flex h-full flex-col overflow-hidden rounded-2xl border border-gold/30 bg-cream">
-      <FramedImage src={photo} alt={venueName} className="aspect-[16/10] rounded-none" />
-      <div className="flex flex-1 flex-col gap-3 p-6 sm:p-8">
-        <p className="font-script text-2xl text-gold">{title}</p>
-        <p className="font-serif text-xl font-semibold text-brown-dark">{venueName}</p>
-        <p className="flex items-start gap-2 font-sans text-sm text-brown-dark/90">
-          <MapPinIcon className="mt-0.5 h-4 w-4 flex-shrink-0 text-gold" />
-          <span>
-            {address}
-            {reference ? (
-              <>
-                <br />
-                <span className="text-brown-dark/70">({reference})</span>
-              </>
-            ) : null}
-          </span>
-        </p>
-        <div className="mt-2 min-h-[230px] flex-1 overflow-hidden rounded-xl border border-gold/20">
-          <iframe
-            title={`Mapa: ${venueName}`}
-            src={mapEmbedSrc(mapQuery)}
-            className="h-full w-full"
-            style={{ border: 0 }}
-            loading="lazy"
-            referrerPolicy="no-referrer-when-downgrade"
-          />
-        </div>
+    <article className="overflow-hidden rounded-[2rem] bg-papel shadow-[0_20px_36px_-18px_rgb(74_18_38/0.5)]">
+      <div className="relative aspect-[16/10]">
+        <Image src={photo} alt={venueName} fill sizes="(max-width: 768px) 92vw, 500px" className="object-cover" />
       </div>
-    </div>
+      <div className="px-6 pb-6 pt-5">
+        <p className="text-base">{title}</p>
+        <h3 className="font-titulo text-[1.9rem] leading-tight text-vinho">{venueName}</h3>
+        <p className="mt-3 text-base leading-relaxed">
+          {address}
+          {reference && <span className="block text-tinta/75">({reference})</span>}
+        </p>
+        <iframe
+          title={`Mapa: ${venueName}`}
+          src={`https://www.google.com/maps?q=${busca}&output=embed`}
+          className="mt-5 h-56 w-full rounded-2xl border-0 bg-manha"
+          loading="lazy"
+          referrerPolicy="no-referrer-when-downgrade"
+        />
+        <a
+          href={`https://www.google.com/maps/dir/?api=1&destination=${busca}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-4 flex min-h-12 items-center justify-center rounded-full bg-vinho px-6 text-base font-medium text-papel transition-colors hover:bg-vinho-fundo"
+        >
+          Como chegar
+        </a>
+      </div>
+    </article>
   );
 }
 
 export default function LocationSection() {
   return (
-    <section id="local" className="mx-auto max-w-6xl px-5 py-24 sm:px-8">
-      <Reveal className="flex flex-col items-center text-center">
-        <p className="font-script text-3xl text-gold">Local</p>
-        <BranchDivider className="mt-3" />
-      </Reveal>
-
-      <div className="mt-14 grid gap-8 md:grid-cols-2">
-        <Reveal className="h-full">
-          <VenueCard
-            title="Cerimônia"
-            venueName={CEREMONY.venueName}
-            address={CEREMONY.address}
-            mapQuery={CEREMONY.mapQuery}
-            photo="/images/igreja-sao-bento.jpg"
-          />
-        </Reveal>
-        <Reveal delayMs={120} className="h-full">
-          <VenueCard
-            title="Recepção"
-            venueName={RECEPTION.venueName}
-            address={RECEPTION.address}
-            reference={RECEPTION.reference}
-            mapQuery={RECEPTION.mapQuery}
-            photo="/images/casa-da-serra.jpg"
-          />
-        </Reveal>
+    <section id="local" className="scroll-mt-14 bg-gradient-to-b from-poente to-lilas pb-20 pt-14">
+      <div className="mx-auto max-w-5xl px-4 sm:px-6">
+        <Surge className="px-2">
+          <h2 className="titulo text-vinho-fundo">Local</h2>
+        </Surge>
+        <div className="mt-10 grid gap-7 md:grid-cols-2">
+          <Surge desfoque={false}>
+            <CartaoLocal
+              title="Cerimônia"
+              venueName={CEREMONY.venueName}
+              address={CEREMONY.address}
+              mapQuery={CEREMONY.mapQuery}
+              photo="/images/igreja-sao-bento.jpg"
+            />
+          </Surge>
+          <Surge desfoque={false}>
+            <CartaoLocal
+              title="Recepção"
+              venueName={RECEPTION.venueName}
+              address={RECEPTION.address}
+              reference={RECEPTION.reference}
+              mapQuery={RECEPTION.mapQuery}
+              photo="/images/casa-da-serra.jpg"
+            />
+          </Surge>
+        </div>
       </div>
     </section>
   );

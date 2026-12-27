@@ -1,74 +1,54 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useRef, useState } from "react";
 
-type PhotoCarouselProps = {
-  images: string[];
-  alt: string;
-  className?: string;
-  intervalMs?: number;
-};
+type PhotoCarouselProps = { images: string[]; alt: string };
 
-export default function PhotoCarousel({
-  images,
-  alt,
-  className = "",
-  intervalMs = 4500,
-}: PhotoCarouselProps) {
-  const [index, setIndex] = useState(0);
-  const [loaded, setLoaded] = useState(false);
+/** Fotos lado a lado, para arrastar com o dedo. O encaixe é nativo do navegador (scroll-snap). */
+export default function PhotoCarousel({ images, alt }: PhotoCarouselProps) {
+  const trilho = useRef<HTMLDivElement>(null);
+  const [atual, setAtual] = useState(0);
 
-  useEffect(() => {
-    if (images.length <= 1) return;
-    const id = setInterval(() => {
-      setLoaded(false);
-      setIndex((i) => (i + 1) % images.length);
-    }, intervalMs);
-    return () => clearInterval(id);
-  }, [images.length, intervalMs]);
-
-  function goTo(next: number) {
-    setLoaded(false);
-    setIndex(((next % images.length) + images.length) % images.length);
-  }
+  const passo = () => {
+    const el = trilho.current!;
+    const [a, b] = [el.children[0] as HTMLElement, el.children[1] as HTMLElement];
+    return b.offsetLeft - a.offsetLeft;
+  };
+  const ir = (i: number) => {
+    const alvo = (i + images.length) % images.length;
+    trilho.current!.scrollTo({ left: alvo * passo(), behavior: Math.abs(alvo - atual) > 1 ? "auto" : "smooth" });
+  };
 
   return (
-    <div className={`watercolor-frame relative aspect-[4/5] min-h-64 overflow-hidden bg-cream-dark ${className}`}>
-      <Image
-        key={images[index]}
-        src={images[index]}
-        alt={`${alt} (${index + 1} de ${images.length})`}
-        fill
-        sizes="(max-width: 640px) 90vw, 480px"
-        priority={index === 0}
-        onLoad={() => setLoaded(true)}
-        className={`object-cover transition-opacity duration-700 ${loaded ? "opacity-100" : "opacity-0"}`}
-      />
-
-      {images.length > 1 && (
-        <>
-          <button
-            type="button"
-            onClick={() => goTo(index - 1)}
-            aria-label="Foto anterior"
-            className="absolute left-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-cream/80 text-lg text-brown-dark backdrop-blur-sm transition-colors hover:bg-cream"
+    <div role="group" aria-label={`Fotos: ${alt}`}>
+      <div
+        ref={trilho}
+        onScroll={(e) => setAtual(Math.round(e.currentTarget.scrollLeft / passo()))}
+        className="trilho gap-3 px-[11vw] sm:px-[calc(50%-11rem)]"
+      >
+        {images.map((src, i) => (
+          <div
+            key={src}
+            className={`relative aspect-[4/5] w-[78vw] overflow-hidden rounded-3xl bg-dourado/50 transition-transform duration-500 sm:w-[22rem] ${
+              i === atual ? "" : "scale-[0.93]"
+            }`}
           >
-            ‹
-          </button>
-          <button
-            type="button"
-            onClick={() => goTo(index + 1)}
-            aria-label="Próxima foto"
-            className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-cream/80 text-lg text-brown-dark backdrop-blur-sm transition-colors hover:bg-cream"
-          >
-            ›
-          </button>
-          <span className="absolute bottom-2 right-2 rounded-full bg-cream/80 px-2.5 py-0.5 font-sans text-[11px] text-brown-dark backdrop-blur-sm">
-            {index + 1} / {images.length}
-          </span>
-        </>
-      )}
+            <Image src={src} alt={`${alt} (${i + 1} de ${images.length})`} fill sizes="(max-width: 640px) 78vw, 352px" className="object-cover" />
+          </div>
+        ))}
+      </div>
+      <div className="mt-4 flex items-center justify-center gap-5 text-vinho">
+        <button type="button" onClick={() => ir(atual - 1)} aria-label="Foto anterior" className="grid h-12 w-12 place-items-center rounded-full border border-vinho/40 text-2xl leading-none">
+          ‹
+        </button>
+        <span className="min-w-16 text-center text-base tabular-nums">
+          {atual + 1} / {images.length}
+        </span>
+        <button type="button" onClick={() => ir(atual + 1)} aria-label="Próxima foto" className="grid h-12 w-12 place-items-center rounded-full border border-vinho/40 text-2xl leading-none">
+          ›
+        </button>
+      </div>
     </div>
   );
 }

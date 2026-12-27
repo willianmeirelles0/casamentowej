@@ -11,43 +11,62 @@ const LINKS = [
 ];
 
 export default function Navbar() {
-  const [scrolled, setScrolled] = useState(false);
-  const [open, setOpen] = useState(false);
+  const [rolou, setRolou] = useState(false);
+  const [noite, setNoite] = useState(false);
+  const [aberto, setAberto] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    const rsvp = document.getElementById("confirmar-presenca");
+    const aoRolar = () => {
+      setRolou(window.scrollY > window.innerHeight * 0.8);
+      setNoite(!!rsvp && rsvp.getBoundingClientRect().top < 56);
+    };
+    aoRolar();
+    window.addEventListener("scroll", aoRolar, { passive: true });
+    return () => window.removeEventListener("scroll", aoRolar);
   }, []);
+
+  useEffect(() => {
+    if (!aberto) return;
+    const aoTeclar = (e: KeyboardEvent) => e.key === "Escape" && setAberto(false);
+    window.addEventListener("keydown", aoTeclar);
+    return () => window.removeEventListener("keydown", aoTeclar);
+  }, [aberto]);
+
+  const solido = rolou || aberto;
 
   return (
     <nav
-      className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${
-        scrolled ? "bg-cream/90 shadow-[0_1px_0_rgba(176,141,87,0.3)] backdrop-blur" : "bg-transparent"
+      className={`fixed inset-x-0 top-0 z-50 pt-[env(safe-area-inset-top)] transition-colors duration-500 ${
+        solido
+          ? noite && !aberto
+            ? "bg-noite text-luz"
+            : "bg-papel text-vinho"
+          : "text-papel [text-shadow:0_1px_8px_rgb(20_29_66/0.55)]"
       }`}
     >
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3 sm:px-8">
-        <a href="#topo" className="font-script text-2xl text-brown">
+      <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-5">
+        <a href="#topo" onClick={() => setAberto(false)} className="flex h-11 items-center font-titulo text-2xl italic">
           J &amp; W
         </a>
 
         <button
           type="button"
-          onClick={() => setOpen((v) => !v)}
-          className="flex h-9 w-9 flex-col items-center justify-center gap-1.5 sm:hidden"
-          aria-label="Abrir menu"
-          aria-expanded={open}
+          onClick={() => setAberto((v) => !v)}
+          className="-mr-2 grid h-11 w-11 place-items-center md:hidden"
+          aria-label={aberto ? "Fechar menu" : "Abrir menu"}
+          aria-expanded={aberto}
         >
-          <span className="h-px w-6 bg-brown transition-transform" style={open ? { transform: "translateY(6px) rotate(45deg)" } : undefined} />
-          <span className="h-px w-6 bg-brown transition-opacity" style={open ? { opacity: 0 } : undefined} />
-          <span className="h-px w-6 bg-brown transition-transform" style={open ? { transform: "translateY(-6px) rotate(-45deg)" } : undefined} />
+          <svg viewBox="0 0 24 24" className={`h-6 w-6 ${solido ? "" : "drop-shadow-[0_1px_4px_rgb(20_29_66/0.6)]"}`} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+            <path d="M3 8H21" className="origin-center transition-transform duration-300" style={aberto ? { transform: "translateY(4px) rotate(45deg)" } : undefined} />
+            <path d="M3 16H21" className="origin-center transition-transform duration-300" style={aberto ? { transform: "translateY(-4px) rotate(-45deg)" } : undefined} />
+          </svg>
         </button>
 
-        <ul className="hidden items-center gap-7 font-sans text-sm tracking-wide text-brown-dark sm:flex">
+        <ul className="hidden items-center gap-7 text-base md:flex">
           {LINKS.map((link) => (
             <li key={link.href}>
-              <a href={link.href} className="transition-colors hover:text-gold">
+              <a href={link.href} className="underline-offset-4 hover:underline">
                 {link.label}
               </a>
             </li>
@@ -55,11 +74,11 @@ export default function Navbar() {
         </ul>
       </div>
 
-      {open && (
-        <ul className="flex flex-col items-center gap-4 bg-cream/95 pb-6 pt-2 font-sans text-sm text-brown-dark sm:hidden">
+      {aberto && (
+        <ul className="flex h-[calc(100svh-3.5rem)] flex-col justify-center gap-2 px-6 pb-20 md:hidden">
           {LINKS.map((link) => (
             <li key={link.href}>
-              <a href={link.href} onClick={() => setOpen(false)} className="hover:text-gold">
+              <a href={link.href} onClick={() => setAberto(false)} className="block py-2 font-titulo text-[clamp(2.2rem,10.5vw,3rem)] italic leading-none tracking-[-0.02em]">
                 {link.label}
               </a>
             </li>

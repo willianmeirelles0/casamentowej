@@ -1,50 +1,51 @@
 import type { Metadata, Viewport } from "next";
-import { Playfair_Display, Great_Vibes, Inter } from "next/font/google";
+import { Bodoni_Moda, Hanken_Grotesk } from "next/font/google";
 import { ExperienciaProvider } from "@/components/experiencia/AudioContext";
-import ConviteAbertura from "@/components/experiencia/ConviteAbertura";
+import CapaConvite from "@/components/experiencia/CapaConvite";
 import PlayerMusica from "@/components/experiencia/PlayerMusica";
+import { SCRIPT_DECIDE_CAPA } from "@/lib/capa";
 import "./globals.css";
 
-const playfair = Playfair_Display({
-  variable: "--font-playfair",
+const bodoni = Bodoni_Moda({
+  variable: "--font-bodoni",
   subsets: ["latin"],
-  weight: ["500", "600", "700"],
+  style: ["normal", "italic"],
+  axes: ["opsz"],
 });
 
-const greatVibes = Great_Vibes({
-  variable: "--font-script",
-  subsets: ["latin"],
-  weight: "400",
-});
+const TITULO = "Jéssica & Willian | 24 de abril de 2027";
+const DESCRICAO =
+  "Confirme presença e acompanhe todos os detalhes do casamento de Jéssica Andrioli e Willian Meirelles, 24 de abril de 2027.";
 
-const inter = Inter({
-  variable: "--font-inter",
+const hanken = Hanken_Grotesk({
+  variable: "--font-hanken",
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600"],
 });
 
 export const metadata: Metadata = {
-  title: "Jéssica & Willian | 24 de abril de 2027",
-  description:
-    "Confirme presença e acompanhe todos os detalhes do casamento de Jéssica Andrioli e Willian Meirelles, 24 de abril de 2027.",
+  title: TITULO,
+  description: DESCRICAO,
+  // a prévia do WhatsApp usa isto e app/opengraph-image.jpg
+  openGraph: { title: TITULO, description: DESCRICAO, locale: "pt_BR", type: "website" },
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#f5efe4",
+  viewportFit: "cover",
+  themeColor: "#6b1e36",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="pt-BR"
-      className={`${playfair.variable} ${greatVibes.variable} ${inter.variable}`}
-    >
+    // data-capa é escrito pelo script abaixo antes da primeira pintura, para o site não
+    // piscar por trás do convite; por isso o suppressHydrationWarning.
+    <html lang="pt-BR" className={`${bodoni.variable} ${hanken.variable}`} suppressHydrationWarning>
       <body>
+        <script dangerouslySetInnerHTML={{ __html: SCRIPT_DECIDE_CAPA }} />
         <ExperienciaProvider>
-          <ConviteAbertura />
-          <div id="site-content">{children}</div>
+          <CapaConvite />
+          {children}
           <PlayerMusica />
         </ExperienciaProvider>
       </body>

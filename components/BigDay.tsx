@@ -1,65 +1,75 @@
+"use client";
+
 import Image from "next/image";
-import BranchDivider from "@/components/icons/BranchDivider";
-import { ChurchIcon, PartyIcon } from "@/components/icons/EventIcons";
-import Reveal from "@/components/Reveal";
+import { useRef } from "react";
+import Surge from "@/components/Surge";
+import { useAvancoScroll } from "@/lib/movimento";
 import { CEREMONY } from "@/lib/wedding";
 
-export default function BigDay() {
+/** Caminho da igreja até a festa. Desenhado em 100 x 100 e esticado para a altura do bloco. */
+const CAMINHO = "M50 0C50 9 22 12 22 26S78 40 78 54 30 66 30 78 50 90 50 100";
+
+function Medalhao({ lado }: { lado: "esquerda" | "direita" }) {
   return (
-    <section id="grande-dia" className="bg-cream-dark/40 py-24">
-      <div className="mx-auto max-w-5xl px-5 sm:px-8">
-        <Reveal className="flex flex-col items-center text-center">
-          <p className="font-script text-3xl text-gold">O grande dia</p>
-          <BranchDivider className="mt-3" />
-        </Reveal>
-      </div>
+    <div className="relative mx-auto aspect-[5/6] w-[62vw] max-w-[18rem] overflow-hidden rounded-[50%] border-[6px] border-papel shadow-[0_16px_28px_-10px_rgb(74_18_38/0.45)]">
+      <Image
+        src="/images/grande-dia.jpg"
+        alt={lado === "esquerda" ? "Igreja São Bento" : "Mesa preparada para a recepção"}
+        fill
+        sizes="(max-width: 640px) 160vw, 700px"
+        className="object-cover"
+        style={{ objectPosition: lado === "esquerda" ? "17% 50%" : "86% 50%" }}
+      />
+    </div>
+  );
+}
 
-      {/* Full-bleed, como na hero: aspect mais alto no mobile para o conteúdo não ficar
-          minúsculo, 2:1 (proporção original da arte) em telas sm+. */}
-      <Reveal delayMs={80} className="relative mt-12 aspect-[4/3] w-full sm:aspect-[2/1]">
-        <Image
-          src="/images/grande-dia.jpg"
-          alt="Igreja São Bento e mesa preparada para a recepção"
-          fill
-          sizes="100vw"
-          className="object-cover"
-        />
-      </Reveal>
+export default function BigDay() {
+  const estrada = useRef<HTMLDivElement>(null);
+  const traco = useRef<SVGPathElement>(null);
 
-      <div className="mx-auto max-w-5xl px-5 sm:px-8">
-        <Reveal
-          delayMs={150}
-          className="mt-12 flex flex-col items-center justify-center gap-6 sm:flex-row sm:gap-10"
-        >
-          <div className="flex flex-col items-center gap-3 text-brown-dark">
-            <span className="flex h-20 w-20 items-center justify-center rounded-full border border-gold/50 bg-cream text-gold">
-              <ChurchIcon />
-            </span>
-            <div className="text-center">
-              <p className="font-serif text-lg font-semibold">Cerimônia</p>
-              <p className="font-sans text-sm">{CEREMONY.time} &middot; {CEREMONY.venueName}</p>
-            </div>
+  useAvancoScroll(
+    estrada,
+    (v) => {
+      if (traco.current) traco.current.style.strokeDashoffset = String(1 - v);
+    },
+    0.8,
+    0.55,
+  );
+
+  return (
+    <section id="grande-dia" className="scroll-mt-14 overflow-hidden bg-gradient-to-b from-dourado to-poente pb-20 pt-14">
+      <div className="mx-auto max-w-xl px-6">
+        <Surge>
+          <h2 className="titulo text-vinho">O grande dia</h2>
+        </Surge>
+
+        <div className="mt-12 text-center">
+          <Surge desfoque={false}>
+            <Medalhao lado="esquerda" />
+            <h3 className="mt-5 font-titulo text-3xl text-vinho">Cerimônia</h3>
+            <p className="mt-1 text-lg">
+              {CEREMONY.time}, {CEREMONY.venueName}
+            </p>
+          </Surge>
+
+          <div ref={estrada} className="relative my-5 grid min-h-[21rem] place-items-center">
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 h-full w-full" aria-hidden="true">
+              <path d={CAMINHO} fill="none" stroke="#fbf8f1" strokeOpacity=".7" strokeWidth="12" vectorEffect="non-scaling-stroke" strokeLinecap="round" />
+              <path ref={traco} d={CAMINHO} pathLength={1} fill="none" stroke="#6b1e36" strokeWidth="3" strokeDasharray="1" strokeDashoffset="1" strokeLinecap="round" />
+            </svg>
+            <p className="relative max-w-[17rem] rounded-3xl bg-papel px-5 py-4 text-[1.0625rem] leading-relaxed shadow-[0_12px_24px_-14px_rgb(74_18_38/0.5)]">
+              Logo após a cerimônia, sigam para a Casa da Serra Restaurante, a cerca de 12km da
+              igreja, para celebrarmos juntos.
+            </p>
           </div>
 
-          <span className="h-8 w-px bg-gold/50 sm:hidden" aria-hidden="true" />
-
-          <div className="flex flex-col items-center gap-3 text-brown-dark">
-            <span className="flex h-20 w-20 items-center justify-center rounded-full border border-gold/50 bg-cream text-gold">
-              <PartyIcon />
-            </span>
-            <div className="text-center">
-              <p className="font-serif text-lg font-semibold">Festa</p>
-              <p className="font-sans text-sm">Logo após a cerimônia</p>
-            </div>
-          </div>
-        </Reveal>
-
-        <Reveal delayMs={220}>
-          <p className="mx-auto mt-10 max-w-2xl text-center font-sans text-base leading-relaxed text-brown-dark sm:text-lg">
-            Logo após a cerimônia, sigam para a Casa da Serra Restaurante, a cerca de 12km da
-            igreja, para celebrarmos juntos.
-          </p>
-        </Reveal>
+          <Surge desfoque={false}>
+            <Medalhao lado="direita" />
+            <h3 className="mt-5 font-titulo text-3xl text-vinho">Festa</h3>
+            <p className="mt-1 text-lg">Logo após a cerimônia</p>
+          </Surge>
+        </div>
       </div>
     </section>
   );

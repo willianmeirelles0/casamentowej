@@ -5,6 +5,7 @@ import Hero from "@/components/Hero";
 import LocationSection from "@/components/LocationSection";
 import Navbar from "@/components/Navbar";
 import OurStory from "@/components/OurStory";
+import Roleta from "@/components/Roleta";
 import RsvpForm from "@/components/RsvpForm";
 
 export default function Home() {
@@ -13,6 +14,7 @@ export default function Home() {
       <Navbar />
       <main>
         <Hero />
+        <Roleta />
         <OurStory />
         <BigDay />
         <LocationSection />

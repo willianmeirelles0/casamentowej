@@ -90,7 +90,7 @@ export default function YouTubeEmbed({ videoId, title, className = "" }: YouTube
   }, [idIframe, motivo]);
 
   return (
-    <div className={`watercolor-frame relative aspect-[9/16] overflow-hidden bg-brown-dark ${className}`}>
+    <div className={`relative aspect-[9/16] overflow-hidden bg-vinho-fundo ${className}`}>
       <iframe
         id={idIframe}
         src={`https://www.youtube-nocookie.com/embed/${videoId}?enablejsapi=1`}

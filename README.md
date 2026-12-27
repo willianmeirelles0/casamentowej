@@ -1,12 +1,16 @@
 # Casamento Jéssica & Willian
 
 Site one page do casamento de Jéssica Andrioli e Willian Meirelles, 24 de abril de 2027.
+Esta é a **versão 2** (branch `v2`). A versão 1 vive na branch `main` e não é alterada por aqui.
+As duas usam a mesma planilha e a mesma chave Pix.
 Feito em Next.js (App Router) + TypeScript + Tailwind CSS, pronto para deploy na Vercel.
 
 ## Funcionalidades
 
-- Convite de abertura (envelope com lacre de cera) com trilha sonora de fundo (veja
-  [Experiência de abertura](#experiência-de-abertura-convite-e-música))
+- Capa de abertura com janela oval, trilha sonora e cena em que o sol cruza o céu até virar
+  lua (dá para arrastar e reviver o dia)
+- Roleta giratória em volta do contador, foto para raspar, estrada que se desenha com a
+  rolagem, envelope que abre e varal de luzes que acende conforme o RSVP é preenchido
 - Contador regressivo até a cerimônia
 - Nossa história, "o grande dia" e local (com mapas do Google Maps embutidos)
 - Lista de presentes com geração de QR code Pix estático (BR Code / EMV), sem gateway de
@@ -102,44 +106,39 @@ o campo de valor fica de fora do BR Code, então o convidado digita o quanto qui
 direto no aplicativo do banco. Para criar outro presente assim, basta usar `price: null`; para
 destacá-lo ocupando a largura toda do grid (como esse), adicione `featured: true`.
 
-## Fotos e vídeo
+## Imagens e vídeo
 
-- **Hero**: `public/images/hero-aquarela.jpg`, a arte de Save the Date do casal. O container
-  usa proporção fixa **2:1** (`aspect-[2/1]` em `components/Hero.tsx`), então para a imagem
-  aparecer inteira, sem corte automático, exporte a arte nessa proporção (ex: 2000x1000px,
-  1800x900px, ou qualquer múltiplo de 2:1). Uma proporção mais "quadrada" (como a usada nas
-  versões anteriores desse arquivo, ~1.3:1) fica alta demais quando esticada em 100% da
-  largura da tela em notebooks comuns, empurrando o contador regressivo para fora da tela
-  inicial.
-- **Nossa história**: carrossel com 26 fotos do casal em `public/images/casal/` (lista gerada
-  em `lib/gallery.ts`), a foto `public/images/pedido-de-namoro.jpg` para "O pedido de
-  namoro", e um vídeo do YouTube (Shorts) incorporado para "O pedido de casamento"
-  (`components/OurStory.tsx`, constante `PROPOSAL_VIDEO_ID`).
-- As fotos originais chegaram em `.HEIC`/`.heic` (fotos de iPhone) e foram convertidas para
-  `.jpg` e redimensionadas antes de entrar em `public/images`, pois `.HEIC` não é exibido
-  pela maioria dos navegadores.
-- **O grande dia**: `public/images/grande-dia.jpg`, imagem única full-bleed (igreja e mesa da
-  recepção lado a lado, já um só arquivo) acima dos ícones de Cerimônia/Festa. Mesmo esquema
-  da Hero: proporção **2:1** em telas sm+ (`aspect-[2/1]`), recortada para **4:3** só no
-  mobile para não ficar minúscula numa faixa baixa (`components/BigDay.tsx`).
-- **Local**: `public/images/igreja-sao-bento.jpg` (Cerimônia) e `public/images/casa-da-serra.jpg`
-  (Recepção), cada uma num `FramedImage` (`components/LocationSection.tsx`) com proporção
-  16:10 (`aspect-[16/10]`); qualquer foto de paisagem funciona bem aí, sem exigir uma
-  proporção exata.
+Para trocar uma imagem, substitua o arquivo mantendo nome e formato. Medidas recomendadas:
 
-## Experiência de abertura (convite e música)
+| Onde | Arquivo | Medida |
+|---|---|---|
+| Cena da abertura, dia | `public/images/v2/panorama-dia.webp` | 3600 x 1230 (mínimo 2400 x 820), fundo transparente |
+| Cena da abertura, noite | `public/images/v2/panorama-noite.webp` | igual à do dia, mesmo enquadramento |
+| Nuvens | `public/images/v2/nuvens.webp` | 1600 x 520, fundo transparente |
+| Foto para raspar | `public/images/pedido-de-namoro.jpg` | 1200 x 1600 (3:4) |
+| Carrossel | `public/images/casal/` (lista em `lib/gallery.ts`) | 1080 x 1350 (4:5) |
+| O grande dia | `public/images/grande-dia.jpg` | hoje um arquivo só; ideal: duas artes de 1000 x 1200 (5:6) |
+| Local | `public/images/igreja-sao-bento.jpg` e `casa-da-serra.jpg` | 1600 x 1000 (16:10) |
+| Presente com foto | `public/images/` (ver `lib/gifts.ts`) | 1000 x 544 |
+| Prévia do WhatsApp | `app/opengraph-image.jpg` | 1200 x 630, menos de 300 KB |
 
-Duas peças que trabalham juntas, em `components/experiencia/`:
+- **Panorama**: igreja à esquerda (centro perto de 17% da largura) e Casa da Serra à direita
+  (perto de 83%). O céu é desenhado pelo código, por isso precisa ser transparente. Se a
+  proporção mudar, ajuste `PANORAMA.proporcao` em `components/Hero.tsx`.
+- **O grande dia**: `components/BigDay.tsx` recorta os dois medalhões ovais do mesmo arquivo.
+  Com duas artes separadas, basta apontar cada `Medalhao` para a sua.
+- **O pedido de casamento**: vídeo do YouTube, constante `PROPOSAL_VIDEO_ID` em
+  `components/OurStory.tsx`.
+- Fotos `.HEIC` do iPhone precisam ser convertidas para `.jpg` antes.
 
-- **`ConviteAbertura.tsx`**: o envelope de abertura. Ao tocar (ou em "Pular"), o lacre se abre
-  e o cartão cresce até virar a Hero, numa animação de ~3s feita com GSAP. É pulado
-  automaticamente se a URL já chegou com âncora (ex: link do WhatsApp para uma seção), se o
-  convite já foi aberto nesta aba (`sessionStorage`), ou se o visitante prefere menos
-  animação (`prefers-reduced-motion`), casos em que a Hero já aparece direto.
-- **`PlayerMusica.tsx`** + **`AudioContext.tsx`**: o botão flutuante (canto inferior esquerdo)
-  que liga/desliga a trilha, e o contexto compartilhado que controla o `<audio>` (fade de
-  volume, pausa automática quando a aba fica oculta ou quando o vídeo de "Nossa história"
-  começa a tocar, e lembra a escolha de pausa manual do visitante entre recarregamentos).
+## Abertura e música
+
+- **`components/experiencia/CapaConvite.tsx`**: a capa. Não aparece se o convite já foi aberto
+  nesta aba, se o link chegou com âncora (ex: `/#presentes`) ou se o visitante prefere menos
+  animação. Essa decisão é tomada em `lib/capa.ts`, antes da primeira pintura da página.
+- **`components/Hero.tsx`**: a cena do dia. `DURACAO_MS` e `ESPERA_MS` controlam o ritmo.
+- **`PlayerMusica.tsx`** + **`AudioContext.tsx`**: botão flutuante que liga e desliga a trilha,
+  com pausa automática quando a aba fica oculta ou o vídeo começa.
 
 ### Como trocar a trilha sonora
 
@@ -149,20 +148,16 @@ mantendo o mesmo nome e caminho. O arquivo atual é só um placeholder (um tom s
 escolhida. Formatos: `.mp3` funciona em todos os navegadores relevantes; não há necessidade de
 `.ogg`/`.m4a` adicionais a menos que queira otimizar ainda mais o tamanho.
 
-### Como desativar o convite de abertura
-
-Para pular direto para a Hero, sem o envelope, remova (ou comente) a linha
-`<ConviteAbertura />` em `app/layout.tsx` e troque `marcarConvitePronto()` por uma chamada
-automática: a forma mais simples é abrir `components/experiencia/AudioContext.tsx` e iniciar
-`convitePronto` já como `true` no `useState`. A Hero, o player de música e o resto do site
-continuam funcionando normalmente sem o convite.
-
 ## Conteúdo a revisar antes de publicar
 
 - `lib/wedding.ts`: e-mail e WhatsApp de contato (`CONTACT`) estão com valores de exemplo,
   troque pelos reais.
 
 ## Deploy na Vercel
+
+Para a versão 2, crie um **segundo projeto** importando o mesmo repositório e, em Project
+Settings → Environments → Production, troque a branch de produção para `v2`. Copie as mesmas
+variáveis de ambiente do primeiro projeto.
 
 1. Suba o projeto para um repositório Git e importe na [Vercel](https://vercel.com/new).
 2. Configure as variáveis de ambiente listadas acima em Project Settings → Environment
@@ -176,4 +171,3 @@ continuam funcionando normalmente sem o convite.
 - Tailwind CSS v4
 - `pix-utils` + `qrcode.react` para o Pix
 - `googleapis` (conta de serviço) para o Google Sheets
-- `gsap` para a animação do convite de abertura
