@@ -28,16 +28,18 @@ export default function GiftList() {
 
   return (
     <section id="presentes" className="papel-grao relative -mt-px scroll-mt-14 overflow-hidden pb-20 pt-8" style={{ background: FUNDO_PRESENTES }}>
-      <div className="estrelas piscam absolute inset-0 [mask-image:linear-gradient(transparent,#000_20rem)]" aria-hidden="true" />
+      <div className="estrelas piscam absolute inset-0" aria-hidden="true" />
       <span className="cadente left-[8%] top-24" style={{ "--ini": "1.5s" } as CSSProperties} aria-hidden="true" />
       <span className="cadente left-[30%] top-[46%]" style={{ "--ini": "6s" } as CSSProperties} aria-hidden="true" />
       <div className="relative z-[2] mx-auto max-w-5xl px-4 sm:px-6">
         <div data-fio="ponto">
         <CartaNoEnvelope>
           <h2 className="font-titulo text-[clamp(2.3rem,10.6vw,2.9rem)] leading-[1.05] tracking-[-0.02em] text-cafe">Lista de presentes</h2>
-          <p className="mt-5 text-[1.0625rem] leading-relaxed">
-            Sua presença já é o maior presente. Mas se quiser nos ajudar a começar essa nova
-            fase com o pé direito (e com bom humor), separamos algumas cotas especiais.
+          <p className="mt-5 text-balance font-titulo text-[1.3rem] leading-snug text-ouro-escuro">O nosso maior presente é a sua presença.</p>
+          <p className="mt-4 text-pretty text-[1.0625rem] leading-relaxed">
+            É você que queremos ao nosso lado nesse dia! De forma simbólica, caso queira nos ajudar
+            a começar essa nova fase com o pé direito, deixamos abaixo algumas cotas especiais,
+            escolhidas com muito carinho (e bom humor).
           </p>
         </CartaNoEnvelope>
         </div>

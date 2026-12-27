@@ -351,6 +351,37 @@ html[data-capa="mostrar"] .cena-astro {
   -webkit-mask-image: linear-gradient(#000 30%, transparent 58%);
   mask-image: linear-gradient(#000 30%, transparent 58%);
 }
+.estrelinha {
+  filter: drop-shadow(0 0 4px rgb(255 250 235 / 0.95));
+  animation: cintilar 3.4s ease-in-out var(--ini, 0s) infinite alternate;
+}
+@keyframes cintilar {
+  from {
+    opacity: 0.35;
+    transform: scale(0.7);
+  }
+}
+.lua-cheia {
+  border-radius: 50%;
+  box-shadow:
+    0 0 18px 4px rgb(255 248 225 / 0.75),
+    0 0 62px 14px rgb(255 240 210 / 0.38);
+}
+/* a lua sobe devagar enquanto a página desce */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .lua-cheia {
+      animation: nascer linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 60%;
+    }
+  }
+}
+@keyframes nascer {
+  from {
+    transform: translateY(36px);
+  }
+}
 .cadente {
   position: absolute;
   width: 110px;

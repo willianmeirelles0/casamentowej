@@ -8,8 +8,8 @@ const CORES = [
 ];
 
 /** Altura total do degradê e quanto dela fica na seção "Local"; o resto continua atrás do envelope. */
-const TOTAL = 48;
-const NO_LOCAL = 36;
+const TOTAL = 52;
+const NO_LOCAL = 40;
 
 const paradas = (posicao: (rem: number) => string) => CORES.map((c, i) => `${c} ${posicao((i / (CORES.length - 1)) * TOTAL)}`).join(", ");
 
