@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { buscarConvidados, modoDemo } from "@/lib/guests";
+import { aberto, buscarConvidados, modoDemo } from "@/lib/guests";
 import { sheetsConfigurado } from "@/lib/sheets";
 
 const INDISPONIVEL = "Lista de convidados indisponível no momento.";
@@ -13,8 +13,8 @@ export async function GET(request: NextRequest) {
   try {
     const encontrados = await buscarConvidados(q);
     return NextResponse.json(
-      { results: encontrados.map((m) => ({ matched: m.matched, key: m.group.key, members: m.group.members })) },
-      { headers: { "Cache-Control": "private, max-age=30" } },
+      { results: encontrados.map((m) => ({ matched: m.matched, key: m.group.key, members: m.group.members, prazo: m.group.prazo, aberto: aberto(m.group) })) },
+      { headers: { "Cache-Control": "no-store" } },
     );
   } catch (e) {
     console.error("[guests]", e);

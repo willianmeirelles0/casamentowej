@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type CSSProperties, type FormEvent, type KeyboardEvent } from "react";
-import { CONTACT, COUPLE_LABEL, WEDDING_DAY_LABEL, whatsappLink } from "@/lib/wedding";
+import { dataPorExtenso, RSVP_DEADLINE, WEDDING_DAY_LABEL } from "@/lib/wedding";
 
-type Resultado = { matched: string; key: string; members: string[] };
-type Grupo = { key: string; members: string[]; responder: string };
+type Convite = { key: string; members: string[]; prazo: number; aberto: boolean };
+type Resultado = Convite & { matched: string };
+type Grupo = Convite & { responder: string };
 
 const ROTULO = "block text-[0.9rem] font-semibold uppercase tracking-[0.16em] text-tinta";
 const LINK = "min-h-11 text-[0.95rem] font-medium text-ouro-escuro underline underline-offset-4 hover:text-cafe";
@@ -82,7 +83,7 @@ export default function RsvpForm() {
   }
 
   function escolher(r: Resultado) {
-    setGrupo({ key: r.key, members: r.members, responder: r.matched });
+    setGrupo({ ...r, responder: r.matched });
     setRespostas({});
     setResultados([]);
     setBusca(r.matched);
@@ -111,7 +112,7 @@ export default function RsvpForm() {
 
   async function enviar(e: FormEvent) {
     e.preventDefault();
-    if (!grupo || enviando) return;
+    if (!grupo?.aberto || enviando) return;
     const faltando = grupo.members.filter((m) => respostas[m] === undefined);
     if (faltando.length) {
       setErro(`Falta responder para: ${faltando.join(", ")}.`);
@@ -226,30 +227,25 @@ export default function RsvpForm() {
           {erroBusca && <p className="mt-2 font-medium text-red-800">{erroBusca}</p>}
           {naoAchou && (
             <p className="mt-2">
-              Não encontramos esse nome. Confira a grafia ou fale com{" "}
-              {CONTACT ? (
-                <>
-                  a {CONTACT.name} pelo{" "}
-                  <a
-                    href={whatsappLink(CONTACT.whatsapp, `Oi, ${CONTACT.name}! Não encontrei meu nome na confirmação de presença do casamento de ${COUPLE_LABEL}.`)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-medium text-ouro-escuro underline underline-offset-4"
-                  >
-                    WhatsApp
-                  </a>
-                </>
-              ) : (
-                "os noivos"
-              )}
-              .
+              Não encontramos esse nome. Confira a grafia ou fale conosco.
             </p>
           )}
         </div>
       </div>
 
-      {grupo && (
+      {grupo && !grupo.aberto && (
+        <p role="status" className="rounded-xl border border-ouro/50 bg-white px-4 py-4 text-[1.0625rem] leading-relaxed">
+          O prazo para confirmar este convite terminou em <strong className="font-semibold">{dataPorExtenso(grupo.prazo)}</strong>.
+        </p>
+      )}
+
+      {grupo?.aberto && (
         <>
+          {grupo.prazo > RSVP_DEADLINE && (
+            <p className="text-[1.0625rem] leading-relaxed">
+              Este convite pode ser confirmado até <strong className="font-semibold">{dataPorExtenso(grupo.prazo)}</strong>.
+            </p>
+          )}
           <fieldset className="flex flex-col gap-3">
             <legend className={`${ROTULO} mb-3`}>{grupo.members.length > 1 ? "Quem vai comparecer?" : "Você vai comparecer?"}</legend>
             {grupo.members.map((m) => (
@@ -336,7 +332,7 @@ export default function RsvpForm() {
         </p>
       )}
 
-      {grupo && (
+      {grupo?.aberto && (
         <button type="submit" disabled={enviando} className="min-h-14 rounded-full bg-cafe px-6 text-[0.95rem] font-semibold uppercase tracking-[0.18em] text-papel transition-colors hover:bg-cafe-fundo disabled:opacity-60">
           {enviando ? "Enviando…" : "Confirmar resposta"}
         </button>

@@ -13,8 +13,7 @@ export default function Footer() {
           Jéssica &amp; Willian
         </p>
         <Losango className="mx-auto mt-6 w-40 text-ouro-claro" />
-        <p className="mt-6 text-[1.0625rem]">Dúvidas? Fale com a gente.</p>
-        <p className="mt-2 text-[1.0625rem]">24 de abril de 2027, Bento Gonçalves, RS</p>
+        <p className="mt-6 text-[1.0625rem]">24 de abril de 2027, Bento Gonçalves, RS</p>
       </div>
       <svg viewBox="0 0 400 110" preserveAspectRatio="none" className="absolute inset-x-0 -bottom-px h-28 w-full" aria-hidden="true">
         <path d="M0 52C60 22 110 58 170 38s110-26 230 14v58H0Z" fill="#43305a" />

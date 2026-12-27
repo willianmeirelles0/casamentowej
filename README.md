@@ -77,13 +77,14 @@ marcação do presente como "dado" já funciona via `localStorage` mesmo se o Sh
 
 ### Lista de convidados (quem pode confirmar)
 
-Só confirma presença quem está na aba `Convidados`. São duas colunas, e a primeira linha é
+Só confirma presença quem está na aba `Convidados`. São três colunas (a terceira é opcional), e a primeira linha é
 ignorada (pode ser um título):
 
-| Nome              | Acompanhantes                |
-|-------------------|-------------------------------|
-| Larisse Fontana   | Flávio Fontana                |
-| Marcos Andrioli   | (deixe vazio se não tiver)     |
+| Nome              | Acompanhantes                | Prazo próprio (opcional) |
+|-------------------|-------------------------------|---------------|
+| Larisse Fontana   | Flávio Fontana                |               |
+| Marcos Andrioli   | (deixe vazio se não tiver)     |               |
+| Convidado novo    |                               | 28/02/2027    |
 
 Cada linha é um convite. A pessoa digita pelo menos 3 letras, escolhe o nome (o próprio ou o de um
 acompanhante) e responde "Vou" ou "Não vou" por todos do convite. Não há campo livre para incluir
@@ -93,8 +94,15 @@ no site em até 1 minuto.
 Para testar sem planilha, rode `npm run dev` sem as variáveis do Google: o site usa uma lista de
 exemplo (`DEMO` em `lib/guests.ts`) e não grava nada.
 
-O prazo e o contato de WhatsApp ficam em `lib/wedding.ts` (`RSVP_DEADLINE_LABEL` e `CONTACT`).
-Enquanto estiverem `null`, o texto diz "até a data combinada" e o botão de WhatsApp não aparece.
+### Prazo do RSVP e convidados novos
+
+O prazo geral é 31 de janeiro de 2027 até 23h59 (`RSVP_DEADLINE` em `lib/wedding.ts`). Depois dele
+a confirmação trava para todos, na página e no servidor.
+
+Se vagarem lugares, adicione o convidado novo na aba `Convidados` com uma data na coluna C (ex:
+`28/02/2027`). A confirmação reabre só para esse convite, até o fim daquele dia; os demais
+continuam travados. A data só serve para estender o prazo: vazia, inválida ou anterior ao prazo
+geral, vale o geral.
 
 ### Como configurar o Pix
 
@@ -154,7 +162,6 @@ escolhida. Formatos: `.mp3` funciona em todos os navegadores relevantes; não h�
 
 ## Conteúdo a revisar antes de publicar
 
-- `lib/wedding.ts`: prazo de confirmação e contato de WhatsApp (ver "Lista de convidados").
 - `public/audio/trilha.mp3`: ainda é o som provisório.
 
 ## Deploy na Vercel

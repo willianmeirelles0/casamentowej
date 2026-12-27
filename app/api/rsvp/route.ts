@@ -1,10 +1,23 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { grupoPorChave, modoDemo, normalizar, type GuestGroup } from "@/lib/guests";
+import { aberto, carregarGrupos, grupoPorChave, modoDemo, normalizar, type GuestGroup } from "@/lib/guests";
 import { agoraBrasilia, appendRow, sheetsConfigurado, textoSeguro } from "@/lib/sheets";
+import { dataPorExtenso, RSVP_DEADLINE } from "@/lib/wedding";
 
 type Body = { groupKey?: unknown; responder?: unknown; attendance?: unknown; dietaryRestriction?: unknown; message?: unknown };
 
 const erro = (error: string, status: number) => NextResponse.json({ error }, { status });
+
+/** Diz se ainda há algum convite que possa responder. A página só pergunta depois do prazo geral. */
+export async function GET() {
+  const semCache = { headers: { "Cache-Control": "no-store" } };
+  if (Date.now() <= RSVP_DEADLINE) return NextResponse.json({ aberto: true }, semCache);
+  try {
+    return NextResponse.json({ aberto: (await carregarGrupos()).some(aberto) }, semCache);
+  } catch (e) {
+    console.error("[rsvp]", e);
+    return erro("Não foi possível consultar agora.", 502);
+  }
+}
 
 /**
  * Grava a confirmação na aba "RSVP". Só aceita nomes que existem no grupo do convidado na aba
@@ -29,7 +42,9 @@ export async function POST(request: NextRequest) {
     console.error("[rsvp]", e);
     return erro("Não foi possível salvar agora. Tente de novo em instantes.", 502);
   }
-  if (!grupo) return erro("Não encontramos seu convite. Fale com os noivos.", 404);
+  if (!grupo) return erro("Não encontramos seu convite. Fale conosco.", 404);
+
+  if (!aberto(grupo)) return erro(`O prazo para confirmar este convite terminou em ${dataPorExtenso(grupo.prazo)}.`, 403);
 
   const membros = new Map(grupo.members.map((m) => [normalizar(m), m]));
   const quemRespondeu = membros.get(normalizar(body.responder));

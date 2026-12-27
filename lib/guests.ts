@@ -1,10 +1,13 @@
 import { readRows, sheetsConfigurado } from "@/lib/sheets";
+import { RSVP_DEADLINE } from "@/lib/wedding";
 
 export type GuestGroup = {
   /** Nome do titular da linha na aba "Convidados" (chave do grupo). */
   key: string;
   /** Todas as pessoas do grupo: titular primeiro, depois acompanhantes (inclusive crianças). */
   members: string[];
+  /** Até quando este convite pode responder. */
+  prazo: number;
 };
 
 export type GuestMatch = { matched: string; group: GuestGroup };
@@ -14,6 +17,7 @@ const DEMO: string[][] = [
   ["Marcos Souza", "Ana Paula Souza, João Souza"],
   ["Carla Menezes", ""],
   ["Fernanda Lima", "Rafael Lima"],
+  ["Paula Novaes", "Pedro Novaes", "28/02/2027"],
 ];
 
 /** Sem planilha configurada em desenvolvimento (ou com GUESTS_DEMO=1), usa a lista de exemplo e não grava nada. */
@@ -30,6 +34,22 @@ export function normalizar(s: string) {
   return limpar(s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase());
 }
 
+/** Lê a data da coluna C (28/02/2027, 28/02/27, 28/02 ou 2027-02-28) e devolve o fim daquele dia em
+ *  Brasília. Só serve para estender: vazio, texto ou data anterior ao prazo geral valem o geral. */
+export function lerPrazo(celula = ""): number {
+  const iso = celula.match(/^\s*(\d{4})-(\d{1,2})-(\d{1,2})\s*$/);
+  const br = celula.match(/^\s*(\d{1,2})\/(\d{1,2})(?:\/(\d{4}|\d{2}))?\s*$/);
+  if (!iso && !br) return RSVP_DEADLINE;
+  let [ano, mes, dia] = iso ? iso.slice(1).map(Number) : [Number(br![3] ?? 2027), Number(br![2]), Number(br![1])];
+  if (mes > 12) [mes, dia] = [dia, mes]; // planilha configurada em inglês: mês antes do dia
+  if (ano < 100) ano += 2000;
+  const dois = (n: number) => String(n).padStart(2, "0");
+  const ms = Date.parse(`${ano}-${dois(mes)}-${dois(dia)}T23:59:59-03:00`);
+  return Number.isNaN(ms) ? RSVP_DEADLINE : Math.max(ms, RSVP_DEADLINE);
+}
+
+export const aberto = (g: GuestGroup) => Date.now() <= g.prazo;
+
 function montarGrupos(rows: string[][]): GuestGroup[] {
   const grupos: GuestGroup[] = [];
   for (const row of rows) {
@@ -39,7 +59,7 @@ function montarGrupos(rows: string[][]): GuestGroup[] {
     for (const nome of (row[1] ?? "").split(/[,;\n]/).map(limpar)) {
       if (nome && !membros.has(normalizar(nome))) membros.set(normalizar(nome), nome);
     }
-    grupos.push({ key: titular, members: [...membros.values()] });
+    grupos.push({ key: titular, members: [...membros.values()], prazo: lerPrazo(row[2]) });
   }
   return grupos;
 }
