@@ -33,7 +33,7 @@ export default function BigDay() {
 
         <div className="mt-10 text-center">
           <Surge de="esquerda">
-            <Medalhao src="/images/cerimonia-altar.jpg" alt="Interior da Igreja São Bento, com o corredor enfeitado e o altar ao fundo" sizes="(max-width: 640px) 75vw, 340px" />
+            <Medalhao src="/images/cerimonia-aquarela.jpg" alt="Interior da Igreja São Bento, com o lustre, os vitrais e o altar ao fundo" sizes="(max-width: 640px) 75vw, 340px" />
           </Surge>
           <Surge className="mx-auto w-fit">
             <div data-fio="dir">
