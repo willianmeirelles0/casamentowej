@@ -36,6 +36,7 @@ export const GIFTS: Gift[] = [
       "Vale um dia inteiro de pescaria, sem horário para voltar, sem ligações e com autorização prévia da esposa. Sujeito à revogação sem aviso prévio e sem direito a reembolso.",
     ],
     price: 180,
+    image: "/images/gifts/terapia-do-noivo.jpg",
   },
   {
     id: "esposa-trofeu",
@@ -45,6 +46,7 @@ export const GIFTS: Gift[] = [
       "Ajude o Willian a comprar mais um equipamento de filmagem ou assinar mais uma ferramenta de inteligência artificial, na esperança de que a Jéssica precise trabalhar apenas meio turno. Afinal, com os seis filhos que o Willian pretende ter, alguém precisará administrar a segunda empresa da família: a creche particular dos Meirelles.",
     ],
     price: 850,
+    image: "/images/gifts/esposa-trofeu.jpg",
   },
   {
     id: "fundo-automotivo",
@@ -54,6 +56,7 @@ export const GIFTS: Gift[] = [
       "Contribua para a aquisição daquele carro que o Willian pesquisa há meses e que, segundo ele, é uma oportunidade imperdível. Segundo a Jéssica, é apenas mais uma das 38 abas abertas no navegador. Aceitamos contribuições, pois a aprovação da esposa ainda está em análise.",
     ],
     price: 1000,
+    image: "/images/gifts/fundo-automotivo.jpg",
   },
   {
     id: "coberta-da-razao-v2",
