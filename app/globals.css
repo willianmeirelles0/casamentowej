@@ -396,7 +396,7 @@ html[data-capa="mostrar"] .cena-astro {
   mask-size: 220% 100%;
   -webkit-mask-position: 0 0;
   mask-position: 0 0;
-  animation: escrever 1.5s cubic-bezier(0.45, 0.1, 0.4, 1) var(--ini, 0s) backwards;
+  animation: escrever 1.1s cubic-bezier(0.45, 0.1, 0.4, 1) var(--ini, 0s) backwards;
 }
 .aparece {
   animation: aparecer 1s ease var(--ini, 0s) backwards;

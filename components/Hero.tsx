@@ -10,8 +10,9 @@ import { COUPLE } from "@/lib/wedding";
  *  dia e de noite precisam ter exatamente o mesmo enquadramento (ver README). */
 const PANORAMA = { dia: "/images/v2/panorama-dia.webp", noite: "/images/v2/panorama-noturno.webp", proporcao: 2400 / 820 };
 
-const DURACAO_MS = 8500;
-const ESPERA_MS = 3600; // os nomes terminam de ser escritos antes de o sol andar
+// curto de propósito: o movimento precisa ser notado antes de a pessoa rolar a página
+const DURACAO_MS = 4500;
+const ESPERA_MS = 700;
 const MARGEM_X = 0.15; // o sol anda entre 15% e 85% da largura
 
 const DICA_LUA = "Arraste a lua para reviver o dia";
@@ -59,7 +60,7 @@ export default function Hero() {
     calor.current!.style.opacity = String(poente * (1 - escurece) * 0.42);
     ceuPoente.current!.style.opacity = String(poente);
     ceuNoite.current!.style.opacity = String(escurece);
-    nuvens.current!.style.opacity = String(0.95 - escurece * 0.8);
+    nuvens.current!.style.opacity = String(0.95 - poente * 0.6 - escurece * 0.2);
     nuvens.current!.style.transform = `translate3d(${-t * 12}%,0,0)`;
 
     // o arco passa logo acima das montanhas; o texto fica na parte de cima do céu
@@ -93,7 +94,7 @@ export default function Hero() {
     const inicio = performance.now() + ESPERA_MS;
     const passo = (agora: number) => {
       const k = limitar((agora - inicio) / DURACAO_MS);
-      aplicar(k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2);
+      aplicar(1 - (1 - k) ** 1.5); // sai já em movimento e chega devagar
       if (k < 1) quadro.current = requestAnimationFrame(passo);
       else setDica(DICA_LUA);
     };
@@ -197,24 +198,24 @@ export default function Hero() {
       </div>
 
       <div ref={texto} className="pointer-events-none absolute inset-x-0 top-[max(3.9rem,9svh)] z-10 text-center transition-colors duration-700">
-        <p className="aparece text-[clamp(1rem,2.2svh,1.2rem)] font-medium" style={atraso(0.5)}>
+        <p className="aparece text-[clamp(1rem,2.2svh,1.2rem)] font-medium" style={atraso(0.3)}>
           Save the date
         </p>
         <h1 className="mt-[0.6svh] text-[min(14.4vw,8.2svh)] leading-[1.02] lg:text-[min(6.4vw,11svh)]">
-          <span className="assinatura escreve block whitespace-nowrap lg:inline-block" style={atraso(0.8)}>
+          <span className="assinatura escreve block whitespace-nowrap lg:inline-block" style={atraso(0.4)}>
             {COUPLE.bride}
           </span>{" "}
-          <span className="aparece block font-titulo text-[0.46em] italic leading-[1.1] lg:inline-block lg:px-[0.3em]" style={atraso(1.7)}>
+          <span className="aparece block font-titulo text-[0.46em] italic leading-[1.1] lg:inline-block lg:px-[0.3em]" style={atraso(1)}>
             &amp;
           </span>{" "}
-          <span className="assinatura escreve block whitespace-nowrap lg:inline-block" style={atraso(1.9)}>
+          <span className="assinatura escreve block whitespace-nowrap lg:inline-block" style={atraso(1.1)}>
             {COUPLE.groom}
           </span>
         </h1>
-        <p className="aparece mt-[1.6svh] flex items-center justify-center gap-4 font-titulo text-[clamp(1.3rem,3.2svh,1.9rem)] leading-none tracking-[0.14em] before:h-px before:w-14 before:bg-current after:h-px after:w-14 after:bg-current" style={atraso(2.9)}>
+        <p className="aparece mt-[1.6svh] flex items-center justify-center gap-4 font-titulo text-[clamp(1.3rem,3.2svh,1.9rem)] leading-none tracking-[0.14em] before:h-px before:w-14 before:bg-current after:h-px after:w-14 after:bg-current" style={atraso(1.9)}>
           24.04.27
         </p>
-        <p className="aparece mt-[1.2svh] text-[clamp(1rem,2.2svh,1.2rem)] font-medium" style={atraso(3.1)}>
+        <p className="aparece mt-[1.2svh] text-[clamp(1rem,2.2svh,1.2rem)] font-medium" style={atraso(2.1)}>
           Prepare-se para o nosso grande dia!
         </p>
       </div>
