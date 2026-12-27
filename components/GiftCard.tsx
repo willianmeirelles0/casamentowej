@@ -22,6 +22,7 @@ export default function GiftCard({ gift, largo, given, onMarkGiven }: GiftCardPr
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [marking, setMarking] = useState(false);
+  const [nome, setNome] = useState("");
 
   const valor = gift.price === null ? "Você escolhe o valor" : currency.format(gift.price);
 
@@ -61,7 +62,7 @@ export default function GiftCard({ gift, largo, given, onMarkGiven }: GiftCardPr
       await fetch("/api/gift-confirm", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ giftId: gift.id }),
+        body: JSON.stringify({ giftId: gift.id, guestName: nome }),
       });
     } catch {
       // A marcação local vale mesmo se o registro na planilha falhar.
@@ -130,6 +131,22 @@ export default function GiftCard({ gift, largo, given, onMarkGiven }: GiftCardPr
               {error && <textarea readOnly value={brCode} rows={3} onFocus={(e) => e.target.select()} aria-label="Código Pix" className="w-full rounded-xl border border-cafe/30 bg-white p-3 text-sm" />}
               <div className="rounded-2xl bg-white p-3">
                 <QRCodeSVG value={brCode} size={176} level="M" />
+              </div>
+              <div className="w-full text-left">
+                <label htmlFor={`nome-${gift.id}`} className="block text-base font-semibold">
+                  Seu nome <span className="font-normal">(opcional)</span>
+                </label>
+                <input
+                  id={`nome-${gift.id}`}
+                  type="text"
+                  value={nome}
+                  onChange={(e) => setNome(e.target.value)}
+                  maxLength={120}
+                  autoComplete="name"
+                  autoCapitalize="words"
+                  placeholder="Para sabermos a quem agradecer"
+                  className="mt-2 min-h-[3.25rem] w-full rounded-xl border border-ouro/70 bg-white px-3.5 text-[1.0625rem] outline-none placeholder:text-[0.95rem] placeholder:text-tinta/70 focus:border-cafe focus:ring-1 focus:ring-cafe"
+                />
               </div>
               <button type="button" onClick={handleMarkGiven} disabled={marking} className="min-h-12 w-full rounded-full border border-ouro-escuro px-5 text-base font-medium text-ouro-escuro disabled:opacity-60">
                 {marking ? "Registrando..." : "Já presenteei"}

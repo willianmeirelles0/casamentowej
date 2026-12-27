@@ -72,7 +72,7 @@ versão 1 já usava (data/hora, quem respondeu, Sim/Não, quantidade de acompanh
 deles, restrição alimentar, mensagem). A restrição alimentar é uma resposta só por convite, obrigatória
 quando alguém vai. Depois vêm H (quem vai), I (quem não vai) e J (total confirmados). Quem responde de
 novo gera outra linha: vale a mais recente. Cada clique em "Já presenteei" tenta gravar uma linha
-extra na aba `Presentes` (data/hora, nome do presente, valor); essa gravação é apenas um reforço, a
+extra na aba `Presentes` (data/hora, presente, valor, nome de quem deu, se informado); essa gravação é apenas um reforço, a
 marcação do presente como "dado" já funciona via `localStorage` mesmo se o Sheets falhar.
 
 ### Lista de convidados (quem pode confirmar)
