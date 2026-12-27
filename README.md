@@ -124,7 +124,7 @@ Para trocar uma imagem, substitua o arquivo mantendo nome e formato. Medidas rec
 | Onde | Arquivo | Medida |
 |---|---|---|
 | Cena da abertura, dia | `public/images/v2/panorama-dia.webp` | 3600 x 1230 (mínimo 2400 x 820), fundo transparente |
-| Cena da abertura, noite | `public/images/v2/panorama-noturno.webp` | igual à do dia, mesmo enquadramento |
+| Cena da abertura, noite | `public/images/v2/panorama-noite-vitrais.webp` | igual à do dia, mesmo enquadramento |
 | Nuvens | `public/images/v2/nuvens.webp` | 1600 x 520, fundo transparente |
 | Foto para raspar | `public/images/pedido-de-namoro.jpg` | 1200 x 1600 (3:4) |
 | Carrossel | `public/images/casal/` (lista em `lib/gallery.ts`) | 1080 x 1350 (4:5) |

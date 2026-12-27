@@ -8,7 +8,7 @@ import { COUPLE } from "@/lib/wedding";
 
 /** Panorama com fundo transparente: igreja à esquerda, Casa da Serra à direita. As versões de
  *  dia e de noite precisam ter exatamente o mesmo enquadramento (ver README). */
-const PANORAMA = { dia: "/images/v2/panorama-dia.webp", noite: "/images/v2/panorama-noturno.webp", proporcao: 2400 / 820 };
+const PANORAMA = { dia: "/images/v2/panorama-dia.webp", noite: "/images/v2/panorama-noite-vitrais.webp", proporcao: 2400 / 820 };
 
 // curto de propósito: o movimento precisa ser notado antes de a pessoa rolar a página
 const DURACAO_MS = 4500;
