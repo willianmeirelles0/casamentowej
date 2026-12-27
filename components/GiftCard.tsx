@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import Image from "next/image";
 import { QRCodeSVG } from "qrcode.react";
+import Monograma from "@/components/icons/Monograma";
 import type { Gift } from "@/lib/gifts";
 
 type GiftCardProps = {
@@ -80,14 +81,15 @@ export default function GiftCard({ gift, largo, given, onMarkGiven }: GiftCardPr
           <Image src={gift.image} alt="" fill sizes="(max-width: 640px) 92vw, 460px" className="object-cover" />
         </div>
       )}
-      <div className={`flex flex-1 flex-col px-6 pb-6 pt-5 ${gift.featured ? "items-center py-9 text-center" : ""}`}>
+      <div className={`flex flex-1 flex-col px-6 pb-6 pt-5 ${gift.featured ? "items-center py-9 text-center md:justify-center" : ""}`}>
+        {gift.featured && <Monograma className="mb-6 hidden h-24 text-ouro-claro md:block" reforco={5} />}
         <h3 className={`font-titulo leading-[1.18] ${gift.featured ? "text-[2rem]" : "text-[1.4rem] text-cafe"}`}>{gift.name}</h3>
         <div className={`mt-3 flex flex-col gap-3 text-pretty text-base leading-relaxed ${gift.featured ? "max-w-md text-papel" : "text-tinta"}`}>
           {gift.description.map((paragrafo) => (
             <p key={paragrafo}>{paragrafo}</p>
           ))}
         </div>
-        <div className={`mt-auto flex w-full items-center justify-between gap-4 pt-5 ${gift.featured ? "max-w-xs flex-col" : ""}`}>
+        <div className={`flex w-full items-center justify-between gap-4 pt-5 ${gift.featured ? "max-w-xs flex-col" : "mt-auto"}`}>
           <p className="font-titulo whitespace-nowrap text-[1.4rem] [font-variant-numeric:lining-nums]">{valor}</p>
           {given ? (
             <p className={`text-right text-base ${gift.featured ? "" : "text-ouro-escuro"}`}>Presenteado com carinho ✓</p>

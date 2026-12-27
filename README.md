@@ -115,7 +115,8 @@ há integração com gateway de pagamento nem cobrança de taxas.
 O presente "Pix da Intuição" (`lib/gifts.ts`, `price: null`) gera um Pix **sem valor fixo**:
 o campo de valor fica de fora do BR Code, então o convidado digita o quanto quiser enviar
 direto no aplicativo do banco. Para criar outro presente assim, basta usar `price: null`; para
-destacá-lo ocupando a largura toda do grid (como esse), adicione `featured: true`.
+o cartão marrom de destaque, adicione `featured: true`. No computador, `wide: true` faz um presente
+ocupar a linha toda, com a foto ao lado do texto (ela é cortada nas laterais).
 
 ## Imagens e vídeo
 

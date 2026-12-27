@@ -10,7 +10,7 @@ export type Gift = {
   image?: string;
   /** No computador, ocupa a linha toda com a foto ao lado do texto. */
   wide?: boolean;
-  /** Destaca o card ocupando a largura toda do grid (para o presente de valor livre). */
+  /** Cartão marrom de destaque (para o presente de valor livre). */
   featured?: boolean;
 };
 
@@ -96,6 +96,7 @@ export const GIFTS: Gift[] = [
       "Ajude os noivos a continuarem pagando mensalmente para sofrer voluntariamente, correr na rua, levantar peso e descobrir músculos que nem sabiam que existiam. Tudo isso para depois justificarem que merecem comer um hambúrguer.",
     ],
     price: 250,
+    image: "/images/gifts/projeto-fitness.jpg",
   },
   {
     id: "quarta-love-premium",
@@ -105,6 +106,7 @@ export const GIFTS: Gift[] = [
       "Garanta a continuidade dos encontros românticos de quarta-feira, com jantar, sobremesa e proibição expressa de falar sobre clientes, campanhas, reuniões e boletos. Caso algum dos noivos mencione trabalho, deverá pagar a próxima Quarta Love.",
     ],
     price: 300,
+    image: "/images/gifts/quarta-love.jpg",
   },
   {
     id: "fabrica-de-cpfs",
@@ -115,6 +117,7 @@ export const GIFTS: Gift[] = [
       "A previsão é de crescimento familiar, aumento das despesas e redução significativa das horas de sono.",
     ],
     price: 400,
+    image: "/images/gifts/fabrica-de-cpfs.jpg",
   },
   {
     id: "pix-da-intuicao",

@@ -13,7 +13,7 @@ import { getServerSnapshot, getSnapshot, markGiftGiven, subscribe } from "@/lib/
 const LARGOS = (() => {
   let coluna = 0;
   return GIFTS.map((g, i) => {
-    const larga = (x?: (typeof GIFTS)[number]) => !x || Boolean(x.featured || x.wide);
+    const larga = (x?: (typeof GIFTS)[number]) => !x || Boolean(x.wide);
     if (larga(g) || (coluna === 0 && larga(GIFTS[i + 1]))) {
       coluna = 0;
       return true;
