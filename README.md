@@ -128,7 +128,7 @@ Para trocar uma imagem, substitua o arquivo mantendo nome e formato. Medidas rec
 | Cena da abertura, noite | `public/images/v2/panorama-noite-vitrais.webp` | igual à do dia, mesmo enquadramento |
 | Nuvens | `public/images/v2/nuvens.webp` | 1600 x 520, fundo transparente |
 | Foto para raspar | `public/images/pedido-de-namoro.jpg` | 1200 x 1600 (3:4) |
-| Carrossel | `public/images/casal/` (lista em `lib/gallery.ts`) | 1080 x 1350 (4:5) |
+| Carrossel | `public/images/casal/` (lista em `lib/gallery.ts`) | 1080 x 1350 (4:5); em outra proporção, ajuste `corte` para não cortar cabeças |
 | O grande dia, Cerimônia | `public/images/cerimonia-aquarela.jpg` | 1000 x 1200 (5:6), altar no centro |
 | O grande dia, Festa | `public/images/festa-aquarela.jpg` | 1000 x 1200 (5:6), lustre no centro |
 | Local | `public/images/igreja-sao-bento.jpg` e `casa-da-serra.jpg` | 1600 x 1000 (16:10) |

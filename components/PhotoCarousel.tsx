@@ -2,9 +2,10 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+import type { Foto } from "@/lib/gallery";
 import { menosMovimento } from "@/lib/movimento";
 
-type PhotoCarouselProps = { images: string[]; alt: string };
+type PhotoCarouselProps = { images: Foto[]; alt: string };
 
 /** Fotos lado a lado, para arrastar com o dedo. O encaixe é nativo do navegador (scroll-snap). */
 export default function PhotoCarousel({ images, alt }: PhotoCarouselProps) {
@@ -63,14 +64,14 @@ export default function PhotoCarousel({ images, alt }: PhotoCarouselProps) {
         onScroll={(e) => setAtual(Math.round(e.currentTarget.scrollLeft / passo()))}
         className="trilho gap-3 px-[11vw] sm:px-[calc(50%-11rem)]"
       >
-        {images.map((src, i) => (
+        {images.map(({ src, corte = "50%" }, i) => (
           <div
             key={src}
             className={`relative aspect-[4/5] w-[78vw] overflow-hidden rounded-3xl bg-champanhe transition-transform duration-500 sm:w-[22rem] ${
               i === atual ? "" : "scale-[0.93]"
             }`}
           >
-            <Image src={src} alt={`${alt} (${i + 1} de ${images.length})`} fill sizes="(max-width: 640px) 78vw, 352px" className="object-cover" />
+            <Image src={src} alt={`${alt} (${i + 1} de ${images.length})`} fill sizes="(max-width: 640px) 78vw, 352px" className="object-cover" style={{ objectPosition: `50% ${corte}` }} />
           </div>
         ))}
       </div>
