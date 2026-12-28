@@ -118,6 +118,12 @@ direto no aplicativo do banco. Para criar outro presente assim, basta usar `pric
 o cartão marrom de destaque, adicione `featured: true`. No computador, `wide: true` faz um presente
 ocupar a linha toda, com a foto ao lado do texto.
 
+## Sem modo escuro
+
+O site só tem a versão clara e pede para não ser escurecido (`colorScheme` e `darkreader-lock` em
+`app/layout.tsx`, `color-scheme` em `app/globals.css`). Um navegador ou extensão que ignore esses
+avisos só pode ser desligado no próprio aparelho.
+
 ## Imagens e vídeo
 
 Para trocar uma imagem, substitua o arquivo mantendo nome e formato. Medidas recomendadas:

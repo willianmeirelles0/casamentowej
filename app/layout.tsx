@@ -33,6 +33,8 @@ export const metadata: Metadata = {
   title: TITULO,
   description: DESCRICAO,
   // a prévia do WhatsApp usa isto e app/opengraph-image.jpg
+  // pede às extensões de modo escuro (Dark Reader e as que seguem o mesmo aviso) que não recolorem
+  other: { "darkreader-lock": "true" },
   openGraph: { title: TITULO, description: DESCRICAO, locale: "pt_BR", type: "website" },
 };
 
@@ -40,6 +42,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
+  colorScheme: "only light", // o Chrome do Android não escurece a página por conta própria
   themeColor: "#f0e9dd",
 };
 
