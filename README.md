@@ -155,15 +155,15 @@ Para trocar uma imagem, substitua o arquivo mantendo nome e formato. Medidas rec
 
 ### Como trocar a trilha sonora
 
-Troque o arquivo `public/audio/trilha.mp3` pela música licenciada (ex: Artlist) escolhida,
-mantendo o mesmo nome e caminho. O arquivo atual é só um placeholder (um tom suave gerado por
-`ffmpeg`, não é uma música real) para o projeto rodar antes de a trilha definitiva ser
-escolhida. Formatos: `.mp3` funciona em todos os navegadores relevantes; não há necessidade de
-`.ogg`/`.m4a` adicionais a menos que queira otimizar ainda mais o tamanho.
+Coloque o novo `.mp3` em `public/audio/` com outro nome (o antigo pode estar guardado no celular de
+quem já abriu o site) e ajuste o `src` em `components/experiencia/AudioContext.tsx`.
 
-## Conteúdo a revisar antes de publicar
+O volume precisa ser baixado no próprio arquivo, porque o iPhone ignora o volume definido pelo
+site. A trilha atual está em cerca de -23 LUFS, com entrada e final suaves:
 
-- `public/audio/trilha.mp3`: ainda é o som provisório.
+```bash
+ffmpeg -i original.mp3 -map 0:a -af "volume=-10dB,afade=t=in:d=2,afade=t=out:st=152.7:d=4" -b:a 128k public/audio/nova.mp3
+```
 
 ## Deploy na Vercel
 

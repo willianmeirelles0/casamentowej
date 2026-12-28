@@ -30,7 +30,9 @@ export function useAudioExperiencia() {
   return ctx;
 }
 
-const VOLUME = 0.3;
+// O iPhone ignora audio.volume e toca o arquivo como ele é. Por isso o volume de fundo já está no
+// próprio arquivo, e aqui fica em 1 para soar igual em todos os aparelhos.
+const VOLUME = 1;
 const CHAVE_PAUSA = "cwj_musica_pausada";
 
 function aplicarFade(audio: HTMLAudioElement, para: number, ms: number, aoFinal?: () => void) {
@@ -176,7 +178,7 @@ export function ExperienciaProvider({ children }: { children: ReactNode }) {
     <Ctx.Provider value={valor}>
       <audio
         ref={audioRef}
-        src="/audio/trilha.mp3"
+        src="/audio/terra-seca.mp3"
         preload="none"
         loop
         onError={() => {
