@@ -1,4 +1,5 @@
 import BigDay from "@/components/BigDay";
+import CoresReservadas from "@/components/CoresReservadas";
 import FioDourado from "@/components/FioDourado";
 import Footer from "@/components/Footer";
 import GiftList from "@/components/GiftList";
@@ -20,6 +21,7 @@ export default function Home() {
         <Roleta />
         <OurStory />
         <BigDay />
+        <CoresReservadas />
         <LocationSection />
         {/* um fundo escuro só para toda a noite: se o celular arredondar mal a emenda entre duas
             seções, a fresta também é escura */}

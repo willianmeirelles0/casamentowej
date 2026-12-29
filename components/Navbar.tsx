@@ -7,6 +7,7 @@ import Monograma from "@/components/icons/Monograma";
 const LINKS = [
   { href: "#historia", label: "Nossa história" },
   { href: "#grande-dia", label: "O grande dia" },
+  { href: "#cores", label: "Cores reservadas" },
   { href: "#local", label: "Local" },
   { href: "#presentes", label: "Presentes" },
   { href: "#confirmar-presenca", label: "Confirmar presença" },
@@ -55,13 +56,13 @@ export default function Navbar() {
           <Monograma className={`h-11 ${solido && !(noite && !aberto) ? "text-ouro-escuro" : ""}`} reforco={22} />
         </a>
 
-        <div className="flex items-center gap-1 md:order-last">
+        <div className="flex items-center gap-1 lg:order-last">
           <PlayerMusica />
 
         <button
           type="button"
           onClick={() => setAberto((v) => !v)}
-          className="-mr-2 grid h-11 w-11 place-items-center md:hidden"
+          className="-mr-2 grid h-11 w-11 place-items-center lg:hidden"
           aria-label={aberto ? "Fechar menu" : "Abrir menu"}
           aria-expanded={aberto}
         >
@@ -72,7 +73,7 @@ export default function Navbar() {
         </button>
         </div>
 
-        <ul className="hidden items-center gap-7 text-base md:ml-auto md:mr-5 md:flex">
+        <ul className="hidden items-center gap-7 text-base lg:ml-auto lg:mr-5 lg:flex">
           {LINKS.map((link) => (
             <li key={link.href}>
               <a href={link.href} className="underline-offset-4 hover:underline">
@@ -84,7 +85,7 @@ export default function Navbar() {
       </div>
 
       {aberto && (
-        <ul className="flex h-[calc(100svh-3.5rem)] flex-col justify-center gap-2 px-6 pb-20 md:hidden">
+        <ul className="flex h-[calc(100svh-3.5rem)] flex-col justify-center gap-2 px-6 pb-20 lg:hidden">
           {LINKS.map((link) => (
             <li key={link.href}>
               <a href={link.href} onClick={() => setAberto(false)} className="block py-2 font-titulo text-[clamp(1.9rem,9vw,2.6rem)] leading-none tracking-[-0.02em]">

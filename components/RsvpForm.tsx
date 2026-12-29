@@ -167,6 +167,15 @@ export default function RsvpForm() {
             ? `Presença confirmada! Mal podemos esperar para celebrar com você no ${WEDDING_DAY_LABEL}.`
             : "Que pena que não vai dar! Obrigado por nos avisar, você estará no nosso coração."}
         </p>
+        {confirmados > 0 && (
+          <p className="mx-auto mt-5 max-w-sm text-base leading-relaxed">
+            Já pensando no look?{" "}
+            <a href="#cores" className="font-medium text-ouro-escuro underline underline-offset-4 hover:text-cafe">
+              Veja as cores reservadas
+            </a>
+            .
+          </p>
+        )}
       </div>
     );
   }

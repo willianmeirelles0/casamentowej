@@ -137,6 +137,7 @@ Para trocar uma imagem, substitua o arquivo mantendo nome e formato. Medidas rec
 | Carrossel | `public/images/casal/` (lista em `lib/gallery.ts`) | 1080 x 1350 (4:5); em outra proporção, ajuste `corte` para não cortar cabeças |
 | O grande dia, Cerimônia | `public/images/cerimonia-aquarela.jpg` | 1000 x 1200 (5:6), altar no centro |
 | O grande dia, Festa | `public/images/festa-aquarela.jpg` | 1000 x 1200 (5:6), lustre no centro |
+| Cores reservadas | `public/images/madrinhas.jpg` e `damas.jpg` (textos e tons em `components/CoresReservadas.tsx`) | 900 x 1125 (4:5), fundo #fdfaf3 |
 | Local | `public/images/igreja-sao-bento.jpg` e `casa-da-serra.jpg` | 1600 x 1000 (16:10) |
 | Foto de presente | `public/images/gifts/` (campo `image` em `lib/gifts.ts`) | 1200 x 653, assunto no centro |
 | Prévia do WhatsApp | `app/opengraph-image.jpg` (hoje, recorte de `casal-11.jpg`) | 1200 x 630, menos de 300 KB |
