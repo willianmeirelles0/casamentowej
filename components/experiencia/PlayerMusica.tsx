@@ -14,6 +14,7 @@ export default function PlayerMusica() {
       onClick={alternarMusica}
       aria-label={tocando ? "Pausar música" : "Tocar música"}
       aria-pressed={tocando}
+      data-musica
       className="grid h-11 w-11 place-items-center"
     >
       <svg

@@ -159,6 +159,8 @@ Para trocar uma imagem, substitua o arquivo mantendo nome e formato. Medidas rec
 - **`components/Hero.tsx`**: a cena do dia. `DURACAO_MS` e `ESPERA_MS` controlam o ritmo.
 - **`PlayerMusica.tsx`** + **`AudioContext.tsx`**: botão flutuante que liga e desliga a trilha,
   com pausa automática quando a aba fica oculta ou o vídeo começa.
+  A música sempre começa ao abrir a capa. Sem capa (página recarregada ou link com âncora), começa no
+  primeiro toque na tela, porque os navegadores proíbem som antes disso. A pausa vale só para a aba.
 
 ### Como trocar a trilha sonora
 

@@ -10,6 +10,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { limitar } from "@/lib/movimento";
 
 type ContextoAudio = {
   tocando: boolean;
@@ -33,13 +34,19 @@ export function useAudioExperiencia() {
 // O iPhone ignora audio.volume e toca o arquivo como ele é. Por isso o volume de fundo já está no
 // próprio arquivo, e aqui fica em 1 para soar igual em todos os aparelhos.
 const VOLUME = 1;
-const CHAVE_PAUSA = "cwj_musica_pausada";
+const EVENTOS = ["touchend", "click", "keydown"] as const;
+// vale só para esta aba: quem pausou não é incomodado ao recarregar, mas cada nova visita começa com música
+const CHAVE_PAUSA = "cwj_v2_musica_pausada";
+
+let fadeAtual = 0;
 
 function aplicarFade(audio: HTMLAudioElement, para: number, ms: number, aoFinal?: () => void) {
+  const id = ++fadeAtual; // um fade novo cancela o anterior: pausar e tocar logo em seguida não pode terminar mudo
   const de = audio.volume;
   const inicio = performance.now();
   const passo = (agora: number) => {
-    const k = Math.min(1, (agora - inicio) / ms);
+    if (id !== fadeAtual) return;
+    const k = limitar((agora - inicio) / ms);
     audio.volume = Math.max(0, Math.min(1, de + (para - de) * k));
     if (k < 1) requestAnimationFrame(passo);
     else aoFinal?.();
@@ -63,7 +70,7 @@ export function ExperienciaProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     try {
-      pausadoManualmente.current = localStorage.getItem(CHAVE_PAUSA) === "1";
+      pausadoManualmente.current = sessionStorage.getItem(CHAVE_PAUSA) === "1";
     } catch {}
   }, []);
 
@@ -75,9 +82,11 @@ export function ExperienciaProvider({ children }: { children: ReactNode }) {
       const promessa = audio.play();
       setTocando(true);
       aplicarFade(audio, VOLUME, 2000);
-      promessa?.catch(() => {
+      promessa?.catch((e: DOMException) => {
+        // bloqueio do navegador ou pausa durante o carregamento não são defeito do arquivo
+        if (e.name === "AbortError") return;
         setTocando(false);
-        setAudioOk(false);
+        if (e.name === "NotSupportedError") setAudioOk(false);
       });
     } catch {
       setAudioOk(false);
@@ -93,21 +102,48 @@ export function ExperienciaProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const iniciarMusica = useCallback(() => {
-    if (pausadoManualmente.current) return;
+    pausadoManualmente.current = false;
+    try {
+      sessionStorage.removeItem(CHAVE_PAUSA);
+    } catch {}
     tocar();
+  }, [tocar]);
+
+  // Quando a capa não aparece (página recarregada ou link direto para uma seção), o navegador proíbe
+  // som até a pessoa tocar na tela. Então a música começa no primeiro toque, em qualquer lugar.
+  useEffect(() => {
+    let rolou = false;
+    const aoMover = () => (rolou = true);
+    const aoComecar = () => (rolou = false);
+    const parar = () => {
+      document.removeEventListener("touchstart", aoComecar);
+      document.removeEventListener("touchmove", aoMover);
+      EVENTOS.forEach((ev) => document.removeEventListener(ev, aoTocar));
+    };
+    const aoTocar = (e: Event) => {
+      if (tocandoRef.current) return parar();
+      if (rolou || pausadoManualmente.current || motivosPausa.current.size > 0) return;
+      if (document.documentElement.dataset.capa === "mostrar") return; // a capa cuida disso
+      if (e.target instanceof Element && e.target.closest("[data-musica]")) return; // o próprio botão liga
+      tocar();
+    };
+    document.addEventListener("touchstart", aoComecar, { passive: true });
+    document.addEventListener("touchmove", aoMover, { passive: true });
+    EVENTOS.forEach((ev) => document.addEventListener(ev, aoTocar));
+    return parar;
   }, [tocar]);
 
   const alternarMusica = useCallback(() => {
     if (tocando) {
       pausadoManualmente.current = true;
       try {
-        localStorage.setItem(CHAVE_PAUSA, "1");
+        sessionStorage.setItem(CHAVE_PAUSA, "1");
       } catch {}
       pausar();
     } else {
       pausadoManualmente.current = false;
       try {
-        localStorage.setItem(CHAVE_PAUSA, "0");
+        sessionStorage.setItem(CHAVE_PAUSA, "0");
       } catch {}
       tocar();
     }
